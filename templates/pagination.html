@@ -1,0 +1,24 @@
+{% if items.has_other_pages %}
+  <form method="get" id="perPageForm">
+    Show 
+    <select name="per_page" onchange="document.getElementById('perPageForm').submit();">
+      <option value="5" {% if request.GET.per_page == "5" %}selected{% endif %}>5</option>
+      <option value="10" {% if request.GET.per_page == "10" %}selected{% endif %}>10</option>
+      <option value="25" {% if request.GET.per_page == "25" or not request.GET.per_page %}selected{% endif %}>25</option>
+      <option value="50" {% if request.GET.per_page == "50" %}selected{% endif %}>50</option>
+    </select>
+    entries
+  </form>
+
+  <div class="pagination">
+    {% if items.has_previous %}
+      <a href="?{% if request.GET.per_page %}per_page={{ request.GET.per_page }}&{% endif %}page={{ items.previous_page_number }}">Previous</a>
+    {% endif %}
+
+    Page {{ items.number }} of {{ items.paginator.num_pages }}
+
+    {% if items.has_next %}
+      <a href="?{% if request.GET.per_page %}per_page={{ request.GET.per_page }}&{% endif %}page={{ items.next_page_number }}">Next</a>
+    {% endif %}
+  </div>
+{% endif %}

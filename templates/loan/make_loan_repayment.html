@@ -1,0 +1,284 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Loan Repayment{% endblock %}
+
+{% block page_title %}Add Loan Repayment{% endblock %}
+
+{% block content %}
+{% if messages %}
+<div class="alert-container" >
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible shadowd-flex justify-content-between align-items-center" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+<div id="loan-alert-container"></div>
+
+
+<section id="loan-repayment-form">
+    <div class="d-flex align-items-center justify-content-center" style="min-height: 85vh;">
+        <div class="col-md-6 col-12">
+            <div class="card">
+                
+                <div class="card-content">
+                    <div class="card-body">
+                        <form method="post" onsubmit="return validateForm()">
+                            {% csrf_token %}
+                            <div class="form-body">
+                                <div class="row">
+
+                                    <!-- Loan ID -->
+                                    <div class="col-md-5">
+                                        <label for="loan_id">Loan ID</label>
+                                    </div>
+                                    <div class="col-md-7 form-group">
+                                        <input type="text" id="loan_id" name="loan_id" class="form-control" placeholder="Loan ID" required>
+                                        <p id="loan_id_error" class="text-danger d-none">Enter a valid Loan ID.</p>
+                                    </div>
+
+                                    <!-- Account Number -->
+                                    <div class="col-md-5">
+                                        <label for="loan_id">Account Number</label>
+                                    </div>
+                                    <div class="col-md-7 form-group">
+                                        <input type="text" id="account_number" name="account_number" class="form-control" placeholder="Account Number" readonly>
+                                    </div>
+
+                                    <!-- Account Holder Name -->
+                                    <div class="col-md-5">
+                                        <label for="loan_id">Account Holder</label>
+                                    </div>
+                                    <div class="col-md-7 form-group">
+                                        <input type="text" id="account_holder_name" name="account_holder_name" class="form-control" placeholder="Account Holder Name" readonly>
+                                    </div>
+
+                                    <!-- Loan Amount -->
+                                    <div class="col-md-5">
+                                        <label for="loan_id">Loan Amount</label>
+                                    </div>
+                                    <div class="col-md-7 form-group">
+                                        <input type="text" id="loan_amount" name="loan_amount" class="form-control" placeholder="Loan Amount" readonly>
+                                    </div>
+
+                                     <!-- Loan Balance -->
+                                     <div class="col-md-5">
+                                        <label for="loan_id">Balance</label>
+                                    </div>
+                                    <div class="col-md-7 form-group">
+                                        <input type="text" id="balance" name="balance" class="form-control" placeholder="Balance" readonly>
+                                    </div>
+
+                                    <!-- Amount -->
+                                    <div class="col-md-5">
+                                        <label for="amount">Paid Amount</label>
+                                    </div>
+                                    <div class="col-md-7 form-group">
+                                        <input type="text" id="amount" name="amount" class="form-control" placeholder="Amount" required>
+                                        <p id="amount_error" class="text-danger d-none">Enter a valid amount.</p>
+                                    </div>
+
+                                     <!-- Date -->
+                                    <div class="col-md-5">
+                                        <label for="date">Date</label>
+                                    </div>
+                                    <div class="col-md-7 form-group">
+                                        <input type="date" id="date" name="date" class="form-control" max="{{ today }}" required>
+                                        <p id="date_error" class="text-danger d-none">Enter a valid date.</p>
+                                    </div>
+
+                                   
+
+                                    <!-- Submit -->
+                                    <div class="col-sm-12 d-flex justify-content-end">
+                                        <button type="submit" class="btn btn-success me-1 mb-1">Submit</button>
+                                        <button type="reset" class="btn btn-light-secondary me-1 mb-1" onclick="resetErrors()">Reset</button>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Modal: Repayment Confirmation -->
+<div class="modal fade" id="repaymentModal" tabindex="-1" aria-labelledby="repaymentModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content" id="printContent">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title text-white" id="repaymentModalLabel">Repayment Recorded</h5>
+                <button type="button" class="btn-close text-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <table class="table table-bordered">
+                    <tbody>
+                        <tr><th>Customer</th><td>{{loan.customer_name}}</td></tr>
+                        <tr><th>Account Number</th><td>{{ loan.account_number }}</td></tr>
+                        <tr><th>Loan ID</th><td>{{ loan.loan_id }}</td></tr>
+                        <tr><th>Loan Amount</th><td>₹ {{ loan.amount }}</td></tr>
+                        <tr><th>Paid Amount</th><td>₹ {{ repayment.amount_paid }}</td></tr>
+                        <tr><th>Balance Amount</th><td>₹ {{ balance_amount }}</td></tr>
+                        <tr><th>Paid Date</th><td>{{ repayment.repayment_date|date:"d M Y, h:i A" }}</td></tr>
+                        <tr><th>Receipt No</th><td>{{ receipt }}</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-footer justify-content-between">
+                <div>
+                    <button class="btn btn-primary" onclick="printModal()">
+                        <i class="bi bi-printer"></i> Print
+                    </button>
+                    <button class="btn btn-warning" onclick="downloadDetails()">
+                        <i class="bi bi-download"></i> Download
+                    </button>
+                    <a id="whatsappShareBtn" href="#" target="_blank" class="btn btn-success">
+                        <i class="bi bi-whatsapp"></i> Share
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% if messages %}
+
+
+
+
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+{% if repayment %}
+<script>
+    window.addEventListener('load', () => {
+        const myModal = new bootstrap.Modal(document.getElementById('repaymentModal'));
+        myModal.show();
+    });
+</script>
+{% endif %}
+<script>
+    document.getElementById("amount").addEventListener("input", function () {
+    let val = this.value;
+
+    // Remove all characters except digits and the first dot
+    val = val.replace(/[^0-9.]/g, '');  // Keep only digits and dots
+    const parts = val.split('.');
+    
+    // Keep only one dot and limit to 2 decimal places
+    if (parts.length > 2) {
+        val = parts[0] + '.' + parts[1];  // Remove extra dots
+    } else if (parts.length === 2) {
+        val = parts[0] + '.' + parts[1].slice(0, 2);  // Limit to 2 decimal places
+    }
+
+    // Remove leading zeros (but allow "0." for decimals like 0.50)
+    if (val.startsWith('0') && !val.startsWith('0.')) {
+        val = val.replace(/^0+/, '');
+    }
+
+    this.value = val;
+});
+    function validateForm() {
+        let isValid = true;
+    
+        const loanIdInput = document.getElementById("loan_id");
+        const amountInput = document.getElementById("amount");
+    
+        const loanId = loanIdInput.value.trim();
+        const amount = amountInput.value.trim();
+    
+        const loanIdError = document.getElementById("loan_id_error");
+        const amountError = document.getElementById("amount_error");
+    
+        // Reset error display
+        loanIdError.classList.add("d-none");
+        amountError.classList.add("d-none");
+    
+        // Validate Loan ID (alphanumeric, must have at least one letter and one digit)
+        const hasLetter = /[A-Za-z]/.test(loanId);
+        const hasDigit = /\d/.test(loanId);
+        const isAlphanumeric = /^[A-Za-z0-9]+$/.test(loanId);
+    
+        if (!(loanId && hasLetter && hasDigit && isAlphanumeric)) {
+            loanIdError.classList.remove("d-none");
+            isValid = false;
+        }
+    
+        // Validate Amount (positive number with optional decimal)
+        const amountValue = parseFloat(amount);
+        if (!/^\d+(\.\d{1,2})?$/.test(amount) || isNaN(amountValue) || amountValue <= 0) {
+            amountError.classList.remove("d-none");
+            isValid = false;
+        }
+    
+       
+    
+        return isValid;
+    }
+    
+    function resetErrors() {
+        document.getElementById("loan_id_error").classList.add("d-none");
+        document.getElementById("amount_error").classList.add("d-none");
+        document.getElementById("receipt_error").classList.add("d-none");
+    }
+
+// Auto-fill data when loan_id is entered
+document.addEventListener('DOMContentLoaded', function () {
+    const loanIdInput = document.getElementById('loan_id');
+
+    loanIdInput.addEventListener('blur', function () {
+        const loanId = loanIdInput.value.trim();
+        if (loanId) {
+            fetch(`/loan/ajax/get-loan-details/?loan_id=${loanId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('account_number').value = data.data.account_number || '';
+                        document.getElementById('account_holder_name').value = data.data.account_holder_name || '';
+                        document.getElementById('loan_amount').value = data.data.loan_amount || '';
+                        document.getElementById('balance').value = data.data.balance || '';
+                    } else {
+                        resetLoanFields();
+                        showLoanAlert(data.error || 'Loan details not found.', 'warning');
+                    }
+                })
+                .catch(err => {
+                    resetLoanFields();
+                    console.error('Fetch error:', err);
+                    showLoanAlert('Something went wrong while fetching loan details.', 'danger');
+                });
+        } else {
+            resetLoanFields();
+        }
+    });
+});
+function resetLoanFields() {
+    document.getElementById('account_number').value = '';
+    document.getElementById('account_holder_name').value = '';
+    document.getElementById('loan_amount').value = '';
+    document.getElementById('balance').value = '';
+}
+    </script>
+    
+<script>
+    function showLoanAlert(message, type = 'danger') {
+    const alertContainer = document.getElementById('loan-alert-container');
+    alertContainer.innerHTML = `
+        <div class="alert alert-${type} alert-dismissible shadow d-flex justify-content-between align-items-center" role="alert">
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    `;
+}
+
+</script>
+    
+{% endblock %}    

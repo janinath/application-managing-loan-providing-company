@@ -1,0 +1,419 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Expense Tracking{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'vendors/simple-datatables/style.css' %} ">
+<link rel="stylesheet" href="{% static 'css/custom/custom_table.css' %}">
+{% endblock %}
+{% block page_title %}Expense/Income Tracking{% endblock %}
+{% block back_button %}{% endblock %}
+{% block button %}
+<button class="btn btn-primary" onclick="printData()">
+                        <i class="bi bi-printer"></i> Print
+                    </button>
+                    <button class="btn btn-warning" onclick="downloadDetails()">
+                        <i class="bi bi-download"></i> Download
+                    </button>
+<!-- Filter Button -->
+<button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#filterModal">
+    <i class="bi bi-funnel-fill"></i> Filter
+</button>
+<a class="btn btn-success" href="{% url 'transactions:add_expense' %}">+ Add Expense</a>
+{% endblock %}
+{% block content %}
+
+
+<!-- matrix -->
+
+        <section class="section" style="min-height: 75vh;">
+            <div class="card">
+                <div class="card-header">
+                    {% if request.GET.start_date and request.GET.end_date %}
+  <p>Showing results from <strong>{{ request.GET.start_date }}</strong> to <strong>{{ request.GET.end_date }}</strong></p>
+{% endif %}
+                </div>
+                <div class="card-body">
+<form method="get" id="perPageForm" class="d-flex flex-wrap w-100">
+  <!-- Per page select -->
+  <div class="d-flex align-items-left me-3">
+    <label for="perPageSelect" class="me-2 mb-0"></label>
+    <select name="per_page" id="perPageSelect" class="form-select form-select-sm w-auto" onchange="this.form.submit();">
+      <option value="5" {% if request.GET.per_page == "5" %}selected{% endif %}>5</option>
+      <option value="10" {% if request.GET.per_page == "10" %}selected{% endif %}>10</option>
+      <option value="25" {% if request.GET.per_page == "25" or not request.GET.per_page %}selected{% endif %}>25</option>
+      <option value="50" {% if request.GET.per_page == "50" %}selected{% endif %}>50</option>
+    </select>
+    <span class="ms-2">Entries per page</span>
+  </div>
+
+  <!-- Search input -->
+<div class="ms-auto" style="width: 270px;">
+  <div class="input-group input-group-sm">
+    <input type="text" name="search" value="{{ request.GET.search }}" class="form-control" placeholder="Search anything..." />
+
+    {% if request.GET.search %}
+      <a href="{% url 'transactions:cash_status' %}?start_date={{ start_date }}&end_date={{ end_date }}" class="btn btn-outline-secondary" title="Clear search">
+        ✖
+      </a>
+    {% endif %}
+  </div>
+</div>
+
+</form>
+                    <table class="table table-striped printThis" id="table1">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Date</th>
+                                <th>Category</th>
+                                <th>Description</th>
+                                <th>Amount</th>
+                                <th>Income/Expense</th>
+                                <!-- <th>Type</th> -->
+                                <!-- <th>Account No</th>
+                                <th>Account Holder Name</th> -->
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for expense in items %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td>{{ expense.date }}</td>
+                                <td>{{ expense.expense_category }}</td>
+                                <td>{{ expense.description|title }}</td>
+                                <td>{{ expense.amount }}</td>
+                                <td>
+                                    {% if expense.expense_category == 'Donation' or expense.expense_category == 'Miscellaneous Income' %}
+                                        <span class="badge bg-success">Income</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">Expense</span>
+                                    {% endif %}
+                                </td>
+                                <!-- <td>
+                                    {% if expense.type == "Expense" %}
+                                        <span class="badge bg-danger">Expense</span>
+                                    {% elif expense.type == "Income" %}
+                                        <span class="badge bg-success">Income</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Unknown</span>
+                                    {% endif %}
+                                </td> -->
+                                <!-- <td>{{ expense.account_number }}</td>
+                                <td>{{ expense.account_holder }}</td> -->
+
+
+                            <tr>
+                                {% endfor %}
+                                
+                            
+                            
+                          
+                           
+                          
+                            
+                        </tbody>
+                    </table>
+                    <!-- Pagination Controls -->
+<nav aria-label="Page navigation" class="mt-0">
+  <ul class="pagination justify-content-end">
+    {% if items.has_previous %}
+      <li class="page-item">
+        <a class="page-link" href="?{% if request.GET.per_page %}per_page={{ request.GET.per_page }}&{% endif %}page={{ items.previous_page_number }}" aria-label="Previous">
+          <span aria-hidden="true">&laquo;</span>
+        </a>
+      </li>
+    {% else %}
+      <li class="page-item disabled">
+        <span class="page-link">&laquo;</span>
+      </li>
+    {% endif %}
+
+    {% for num in items.paginator.page_range %}
+      {% if items.number == num %}
+        <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+      {% elif num > items.number|add:'-3' and num < items.number|add:'3' %}
+        <li class="page-item">
+          <a class="page-link" href="?{% if request.GET.per_page %}per_page={{ request.GET.per_page }}&{% endif %}page={{ num }}">{{ num }}</a>
+        </li>
+      {% endif %}
+    {% endfor %}
+
+    {% if items.has_next %}
+      <li class="page-item">
+        <a class="page-link" href="?{% if request.GET.per_page %}per_page={{ request.GET.per_page }}&{% endif %}page={{ items.next_page_number }}" aria-label="Next">
+          <span aria-hidden="true">&raquo;</span>
+        </a>
+      </li>
+    {% else %}
+      <li class="page-item disabled">
+        <span class="page-link">&raquo;</span>
+      </li>
+    {% endif %}
+  </ul>
+</nav>
+                </div>
+            </div>
+
+        </section>
+
+ 
+<!-- Filter Modal -->
+<div class="modal fade" id="filterModal" tabindex="-1" aria-labelledby="filterModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <form method="get">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="filterModalLabel">Filter Transactions</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="start_date" class="form-label">Start Date</label>
+            <input type="date" class="form-control" id="start_date" name="start_date" value="{{start_date}}" required>
+          </div>
+          <div class="mb-3">
+            <label for="end_date" class="form-label">End Date</label>
+            <input type="date" class="form-control" id="end_date" name="end_date" value="{{end_date}}" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <a href="{% url 'omnidocs:omnidocs_list' %}" class="btn btn-secondary">Remove Filter</a>
+          <button type="submit" class="btn btn-primary">Apply Filter</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'vendors/simple-datatables/simple-datatables.js' %} "></script>
+<script>
+    // Simple Datatable
+    let table1 = document.querySelector('#table1');
+   let dataTable = new simpleDatatables.DataTable(table1,{
+      paging: false,  // ✅ Keep it true so {select} doesn't throw error
+  searchable: false,
+    });</script>
+<script src="{% static 'vendors/apexcharts/apexcharts.js' %}"></script>
+    <script src="{% static 'js/pages/dashboard.js' %}"></script>
+    <script>
+  //end date error in filter
+document.addEventListener("DOMContentLoaded", function () {
+  const startDate = document.getElementById("start_date");
+  const endDate = document.getElementById("end_date");
+  const dateError = document.getElementById("dateError");
+  const form = startDate.closest("form");
+
+  function validateDates() {
+    if (startDate.value && endDate.value && endDate.value < startDate.value) {
+      dateError.textContent = "End Date cannot be before Start Date.";
+      dateError.style.display = "block";
+      return false;
+    } else {
+      dateError.textContent = "";
+      dateError.style.display = "none";
+      return true;
+    }
+  }
+
+  // Validate on change/input
+  startDate.addEventListener("input", function () {
+    endDate.min = this.value;
+    validateDates();
+  });
+
+  endDate.addEventListener("input", validateDates);
+
+  // Validate on submit
+  form.addEventListener("submit", function (e) {
+    if (!validateDates()) {
+      e.preventDefault();
+    }
+  });
+});
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<script>
+    const logoURL = "{% static 'images/logo/thanal.png' %}";
+    const currentDate = new Date().toLocaleDateString();
+   function printData() {
+    const logoURL = "{% static 'images/logo/thanal.png' %}";
+    const currentDate = new Date().toLocaleDateString();
+    const cardContent = document.querySelector('.printThis').cloneNode(true); // Clone the card content
+
+    const printWindow = window.open('', '_blank');
+
+    printWindow.document.write(`
+        <html>
+        <head>
+            <title>Transaction History</title>
+<link rel="stylesheet" href="{% static 'vendors/simple-datatables/style.css' %} ">
+    <link rel="stylesheet" href="{% static 'css/custom/custom_table.css' %}">
+
+<style>
+   
+
+    .header-info {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 10px;
+    }
+
+    .logo {
+        width: 60px;
+    }
+
+    .date {
+        font-size: 12px;
+        text-align: right;
+    }
+
+    .title {
+        font-size: 20px;
+        font-weight: bold;
+        text-align: center;
+    }
+
+    table {
+        border-collapse: collapse;
+        width: 100%;
+    }
+
+    table th,
+    table td {
+        border: 1px solid #a8baaf;
+        padding: 6px;
+        font-size: 12px;
+    }
+
+    .card {
+        border: 2px solid white;
+        border-radius: 10px;
+        padding: 15px;
+        margin-bottom: 20px;
+    }
+
+    .card-content .table th {
+        background-color: #25cb9d;
+    }
+
+    .table-striped tbody tr:nth-child(even) {
+        background-color: #f9f9f9;
+    }
+.card-body{
+margin-top:15px;
+}
+</style>
+
+        </head>
+        <body>
+            <div class="header-info">
+                <img class="logo" src="${logoURL}" alt="Logo">
+                <div class="date"><strong>Printed On:</strong> ${currentDate}</div>
+            </div>
+            <div class="title">Expence/Income</div>
+            ${cardContent.outerHTML}
+        </body>
+        </html>
+    `);
+
+    printWindow.document.close();
+    printWindow.focus();
+
+    printWindow.onload = function () {
+        printWindow.print();
+        printWindow.close();
+    };
+}
+
+
+function downloadDetails() {
+    const logoURL = "{% static 'images/logo/thanal.png' %}";
+    const currentDate = new Date().toLocaleDateString();
+    const accountNumber = "{{ account_number }}";
+
+    // Clone card content
+    const printableContent = document.querySelector(".printThis").cloneNode(true);
+    // Remove all span.badge and replace with plain text
+    const badges = printableContent.querySelectorAll('span.badge');
+    badges.forEach(badge => {
+        const text = badge.textContent;
+        const plainText = document.createTextNode(text);
+        badge.parentNode.replaceChild(plainText, badge);
+    });
+
+    // Wrap it in a styled container with logo/date/header
+    const contentHTML = `
+        <style>
+           
+            table, th, td {
+                border-collapse: collapse;
+                padding: 6px;
+                font-size: 13px;
+                font-color: black;
+            }
+            th {
+                background-color: #25cb9d;
+               
+            }
+            .header-section {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 20px;
+            }
+            .logo {
+                max-height: 60px;
+            }
+            .date {
+                font-size: 14px;
+            }
+            .title {
+                font-size: 20px;
+                font-weight: bold;
+                text-align: center;
+            }
+                .card-content {
+        border: 2px solid white !important;
+        
+    }
+        </style>
+        <div>
+            <div class="header-section">
+                <img class="logo" src="${logoURL}" alt="Thanal Logo">
+                <div class="date"><strong>Printed on:</strong> ${currentDate}</div>
+            </div>
+            <div class="title">Expence/Income</div>
+        </div>
+    `;
+
+    // Create wrapper
+    const wrapper = document.createElement('div');
+    wrapper.innerHTML = contentHTML;
+    wrapper.appendChild(printableContent);
+
+    document.body.appendChild(wrapper); // Append to body temporarily
+
+    // Trigger html2pdf
+    html2pdf().set({
+        margin: 10,
+        filename: `${accountNumber}ExpenseIncome.pdf`,
+        html2canvas: { scale: 2 },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    })
+    .from(wrapper)
+    .save()
+    .then(() => {
+        document.body.removeChild(wrapper); // Clean up after download
+    });
+}
+
+</script>
+{% endblock %}

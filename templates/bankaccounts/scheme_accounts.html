@@ -1,0 +1,399 @@
+{% extends 'base.html' %}
+{% load static %}
+
+
+{% block title %}Manage {{scheme_name|capfirst}} Accounts{% endblock %}
+
+{% block extra_css %}<link rel="stylesheet" href="{% static 'vendors/simple-datatables/style.css' %} ">
+    <link rel="stylesheet" href="{% static 'css/custom/custom_table.css' %}">
+
+<style>
+  .modal-table-data{
+    text-align: center;
+  }
+</style>
+{% endblock %}
+{% block page_title %}Manage {{scheme_name|capfirst}} Accounts{% endblock %}
+{% block button %}
+{% if scheme_name == 'thanal' %}
+                      <a class="btn btn-success" href="{% url 'bankaccounts:add_thanal' %}">Add Accounts</a>
+                      {% elif scheme_name == 'suraksha' %}
+                      <a class="btn btn-success" href="{% url 'bankaccounts:add_suraksha' %}">Add Accounts</a>
+                      {% else %}
+                      Error: Invalid Scheme
+                      {% endif %}
+                    {% endblock %}
+{% block back_button %}{% endblock %}
+{% block content %}
+
+{% if messages %}
+  <!-- <div id="toast-container" style="position: fixed; top: 20px; right: 20px; z-index: 9999;width: 75vw">
+    {% for message in messages %}
+      <div class="toast-message {{ message.tags }}" style="padding: 12px 20px; border-radius: 8px; margin-bottom: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+        {{ message }}
+      </div>
+    {% endfor %}
+    <button onclick="this.parentElement.style.display='none'" style="position: absolute; right: 15px; top: 10px; background: none; border: none; color: white; font-size: 20px; cursor: pointer;">&times;</button>
+  </div> -->
+
+  <div id="toast-container" style="position: fixed; top: 20px; right: 10px; z-index: 9999;width: 75vw">
+    {% for message in messages %}
+      <div class="toast-message alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    {% endfor %}
+  </div>
+
+
+  {% endif %}
+
+
+<section class="section">
+    <div class="card">
+        
+        <div class="card-body">
+<form method="get" id="perPageForm" class="d-flex flex-wrap w-100">
+  <!-- Per page select -->
+  <div class="d-flex align-items-left me-3">
+    <label for="perPageSelect" class="me-2 mb-0"></label>
+    <select name="per_page" id="perPageSelect" class="form-select form-select-sm w-auto" onchange="this.form.submit();">
+      <option value="5" {% if request.GET.per_page == "5" %}selected{% endif %}>5</option>
+      <option value="10" {% if request.GET.per_page == "10" %}selected{% endif %}>10</option>
+      <option value="25" {% if request.GET.per_page == "25" or not request.GET.per_page %}selected{% endif %}>25</option>
+      <option value="50" {% if request.GET.per_page == "50" %}selected{% endif %}>50</option>
+    </select>
+    <span class="ms-2">Entries per page</span>
+  </div>
+
+  <!-- Search input -->
+<div class="ms-auto" style="width: 270px;">
+  <div class="input-group input-group-sm">
+    <input type="text" name="search" value="{{ request.GET.search }}" class="form-control" placeholder="Search anything..." />
+
+    {% if request.GET.search %}
+      <a href="{% url 'bankaccounts:manage_scheme_accounts' scheme_name %}?start_date={{ start_date }}&end_date={{ end_date }}" class="btn btn-outline-secondary" title="Clear search">
+        ✖
+      </a>
+    {% endif %}
+  </div>
+</div>
+
+</form>
+
+
+          <table class="table table-striped" id="table1" >
+              
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Account Number</th>
+                        <th>Full Name</th>
+                        <th>Whatsapp Number</th>
+                        <th>Balance</th>
+                        <th>Created At</th>
+                        <th>Membership Fee</th>
+                        <th>Passbook Fee</th> 
+                        <th>Loan</th>
+                        
+                        <th>{% if scheme_name == 'thanal' %}Suraksha{% elif scheme_name == 'suraksha' %}Thanal {% endif %}</th>
+                        <th>View</th>
+                      </tr>
+                </thead>
+                <tbody>
+                    {% for account in items %}
+                    <tr class="{% if not account.is_active %}table-danger{% endif %}">
+                        <td>{{ forloop.counter }}</td>
+                        <td>{{ account.account_number }}</td>
+                        <td>{{ account.full_name|title }}</td>
+                        <td>{{ account.mobile_number }}</td>
+                        <td>{{ account.balance }}</td>
+                        <td>{{ account.date_of_account_opening|date:"d M Y" }}</td>
+                        
+                        <td style="text-align: center;">
+                            {% if account.is_active %}
+                            {% if account.membership_fee_paid %}
+                              <span style="color: green;">&#10004;</span>
+                            {% else %}
+                            <span style="color: red;">&#10006;</span>
+                            {% endif %}
+                            {% else %}
+                            {% if account.membership_fee_paid %}
+                            <span class="text-secondary">&#10004;</span>
+                            {% else %}
+                            <span class="text-secondary">&#10006;</span>
+                            {% endif %}
+                            {% endif %}
+                          </td>
+                        <td style="text-align: center;">
+                          <a href="#" class="passbook-count text-primary text-decoration-none"
+   data-bs-toggle="modal" data-bs-target="#paymentModal"
+   data-account-number="{{ account.account_number }}"
+   data-is-active="{{ account.is_active|yesno:'true,false' }}"
+   data-payments='[
+     {% for payment in account.passbook_payment_details %}
+       {
+         "date": "{{ payment.date_paid|date:"d M Y, h:i A" }}",
+         "amount": "{{ payment.amount_paid }}",
+         "remarks": "{{ payment.remarks }}",
+          "issued_by": "{% if payment.paid_by %}{{ payment.paid_by.get_username|default:payment.paid_by.username }}{% else %}N/A{% endif %}"
+       }{% if not forloop.last %},{% endif %}
+     {% endfor %}
+   ]'>
+   {% if account.passbook_fee_paid %}
+     {{ account.passbook_times_paid }}
+   {% else %}
+     <span class="text-danger">&#10006;</span>
+   {% endif %}
+</a>
+
+
+                        </td> 
+                        <td>{% if account.loan %}
+                        
+                        <a href="{% url 'bankaccounts:account_loan_details' account.account_number %}"><span style="color: green;">&#10004;</span></a>
+                        {% else %}
+                        
+                        <span style="color: red;">&#10006;</span>
+                        
+                        {% endif %}</td>
+                        
+
+
+<td>
+  {% if scheme_name == 'thanal' %}
+  <!-- <a href="{% url 'bankaccounts:view_suraksha_accounts' account.id %}" class="btn btn-sm btn-outline-primary">View</a> -->
+  {% if account.thanal_owner %}
+    <a href="{% url 'bankaccounts:view_suraksha_accounts' account.id %}" ><span style="color: green;">&#10004;</span></a>
+  {% else %}
+    <span style="color: red;">&#10006;</span>
+  {% endif %}
+  {% elif scheme_name == 'suraksha' %}
+  <a href="{% url 'bankaccounts:view_thanal_accounts' account.id %}" ><span style="color: green;">&#10004;</span></a>
+ 
+  {% endif %}
+</td>
+<td>
+  {% if account.is_active %}
+  <a href="{% url 'bankaccounts:edit_account' account.account_number %}"><i class="bi bi-pencil-square"></i></a>
+  {% endif %}
+  <a href="{% url 'bankaccounts:view_account' account.account_number %}"><i class="bi bi-eye"></i></a>
+  <a href="#" 
+   class="delete-btn" 
+   data-url="{% url 'bankaccounts:delete_account' account.account_number %}" 
+   data-bs-toggle="modal" 
+   data-bs-target="#confirmDeleteModal">
+   <i class="bi bi-trash"></i>
+</a>
+
+
+
+
+</td>
+</tr>
+
+
+<div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      
+      <div class="modal-header">
+        <h5 class="modal-title" id="confirmDeleteLabel">Confirm Delete</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <div class="modal-body">
+        Are you sure you want to delete this item?
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <!-- Replace # with your actual delete link -->
+        <a href="#" id="confirmDeleteBtn" class="btn btn-danger">Delete</a>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+                        {% endfor %}
+                        
+                    
+                    
+                  
+                   
+                  
+                    
+                </tbody>
+
+            </table>
+<!-- Pagination Controls -->
+<nav aria-label="Page navigation" class="mt-0">
+  <ul class="pagination justify-content-end">
+    {% if items.has_previous %}
+      <li class="page-item">
+        <a class="page-link" href="?{% if request.GET.per_page %}per_page={{ request.GET.per_page }}&{% endif %}page={{ items.previous_page_number }}" aria-label="Previous">
+          <span aria-hidden="true">&laquo;</span>
+        </a>
+      </li>
+    {% else %}
+      <li class="page-item disabled">
+        <span class="page-link">&laquo;</span>
+      </li>
+    {% endif %}
+
+    {% for num in items.paginator.page_range %}
+      {% if items.number == num %}
+        <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+      {% elif num > items.number|add:'-3' and num < items.number|add:'3' %}
+        <li class="page-item">
+          <a class="page-link" href="?{% if request.GET.per_page %}per_page={{ request.GET.per_page }}&{% endif %}page={{ num }}">{{ num }}</a>
+        </li>
+      {% endif %}
+    {% endfor %}
+
+    {% if items.has_next %}
+      <li class="page-item">
+        <a class="page-link" href="?{% if request.GET.per_page %}per_page={{ request.GET.per_page }}&{% endif %}page={{ items.next_page_number }}" aria-label="Next">
+          <span aria-hidden="true">&raquo;</span>
+        </a>
+      </li>
+    {% else %}
+      <li class="page-item disabled">
+        <span class="page-link">&raquo;</span>
+      </li>
+    {% endif %}
+  </ul>
+</nav>
+
+        </div>
+    </div>
+
+</section>
+<!-- Modal -->
+<div class="modal fade" id="paymentModal" tabindex="-1" aria-labelledby="paymentModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">  <!-- centers modal vertically -->
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="paymentModalLabel">Passbook Payment Details</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+    
+        <table class="table table-striped mb-0">
+          <thead>
+            <tr>
+              <th class="modal-table-data">Date Paid</th>
+              <th class="modal-table-data">Amount Paid</th>
+              <th class="modal-table-data">Remarks</th>
+              <th class="modal-table-data">Issued by</th>
+            </tr>
+          </thead>
+          <tbody id="modalPaymentTableBody">
+            <!-- JS will insert rows here -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const deleteButtons = document.querySelectorAll('.delete-btn');
+    const confirmBtn = document.getElementById('confirmDeleteBtn');
+
+    deleteButtons.forEach(button => {
+      button.addEventListener('click', function () {
+        const url = this.getAttribute('data-url');
+        confirmBtn.setAttribute('href', url);
+      });
+    });
+  });
+</script>
+
+<script src="{% static 'vendors/simple-datatables/simple-datatables.js' %} "></script>
+<script>
+    // Simple Datatable
+    let table1 = document.querySelector('#table1');
+    let dataTable = new simpleDatatables.DataTable(table1,{
+      paging: false,  // ✅ Keep it true so {select} doesn't throw error
+  searchable: false,
+    });
+
+
+
+</script>
+
+
+
+
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const paymentModal = document.getElementById('paymentModal');
+    const modalTableBody = document.getElementById('modalPaymentTableBody');
+
+    paymentModal.addEventListener('show.bs.modal', function(event) {
+      // Button/link that triggered the modal
+      const trigger = event.relatedTarget;
+
+      // Get payments JSON from data attribute
+      const payments = JSON.parse(trigger.getAttribute('data-payments'));
+
+      const accountNumber = trigger.getAttribute('data-account-number');
+      const isActive = trigger.getAttribute('data-is-active') === 'true';
+      // Clear previous rows
+      modalTableBody.innerHTML = '';
+
+      if (payments.length === 0) {
+        modalTableBody.innerHTML = '<tr><td colspan="4" class="text-center">No payments found.</td></tr>';
+      } else {
+        payments.forEach(payment => {
+          const dateOnly = new Date(payment.date).toISOString().split('T')[0];
+          const row = document.createElement('tr');
+          row.innerHTML = `
+            <td class="modal-table-data">${dateOnly}</td>
+            <td class="modal-table-data">₹${payment.amount}</td>
+            
+            <td class="modal-table-data">${payment.remarks}</td>
+            <td class="modal-table-data">${payment.issued_by}</td>
+             
+          `;
+          modalTableBody.appendChild(row);
+        });
+      }
+      if (isActive){
+        // Append a full-width row with button to make payment
+    const linkRow = document.createElement('tr');
+    linkRow.innerHTML = `
+      
+    `;
+    modalTableBody.appendChild(linkRow);
+     
+      }
+      
+   
+    });
+  });
+</script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    setTimeout(function () {
+      const toast = document.getElementById('toast-container');
+      if (toast) {
+        toast.style.transition = 'opacity 0.5s ease';
+        toast.style.opacity = 0;
+        setTimeout(() => toast.remove(), 500);  // Remove after fade-out
+      }
+    }, 4000);  // Show for 4 seconds
+  });
+</script>
+
+{% endblock %}

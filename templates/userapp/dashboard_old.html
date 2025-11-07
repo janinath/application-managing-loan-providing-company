@@ -1,0 +1,293 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+    .circle-frequency {
+        width: 50px;
+        height: 50px;
+        border-radius: 60%;
+        background-color: #198754; /* you can customize this */
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 15px;
+    }
+</style>
+<style>
+@media (min-width: 1200px) and (max-width: 1362px) {
+  .card-body {
+    padding: 1rem !important;
+    height: 100px;
+  }
+  .stats-icon i {
+    font-size: 1.2rem;
+  }
+  .font-extrabold {
+    font-size: 1rem;
+  }
+}
+</style>
+
+{% endblock %}
+{% block back_button %}{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block button %}{% endblock %}
+{% block content %}
+
+    <div class="page-content">
+        <section class="row">
+            <div class="col-12 col-lg-9">
+                <div class="row">
+                    <div class="col-6 col-lg-3 col-md-6">
+                        <div class="card">
+                            <div class="card-body px-3 py-4-5">
+                                <div class="row">
+                                     <div class="col-md-3">
+                                         <div class="stats-icon purple">
+                                            <i class="iconly-boldSwap"></i>
+                                        </div>
+                                     </div>
+                                    <div class="col-md-9">
+                                        
+                                        <h6 class="text-muted font-semibold">Transactions</h6>
+                                        <h6 class="font-extrabold mb-0">{{ transactions_count }}</h6>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-3 col-md-6">
+                        <div class="card">
+                            <div class="card-body px-3 py-4-5">
+                                <div class="row">
+                                    <div class="col-md-3">
+                                        <div class="stats-icon green"> 
+                                            <i class="iconly-boldUpload"></i>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-9">
+                                        <h6 class="text-muted font-semibold">Deposits</h6>
+                                        <h6 class="font-extrabold mb-0">{{ deposit_count }}</h6>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-3 col-md-6">
+                        <div class="card">
+                            <div class="card-body px-3 py-4-5">
+                                <div class="row">
+                                    <div class="col-md-3">
+                                        <div class="stats-icon red">
+                                            <i class="iconly-boldDownload"></i>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-9">
+                                        <h6 class="text-muted font-semibold">Withdrawals</h6>
+                                        <h6 class="font-extrabold mb-0">{{ withdrawal_count }}</h6>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-3 col-md-6">
+                        <div class="card">
+                            <div class="card-body px-3 py-4-5">
+                                <div class="row">
+                                    <div class="col-md-3">
+                                        <div class="stats-icon green ">
+                                            <i class="iconly-boldWallet"></i>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-9">
+                                        <h6 class="text-muted font-semibold">Accounts</h6>
+                                        <h6 class="font-extrabold mb-0">{{ total_accounts }}</h6>
+                                      
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h4>Total Deposits</h4>
+                            </div>
+                            <div class="card-body">
+                                <div id="chart-profile-visit"  data-thanal="{{ thanal_monthly|safe }}"
+                                data-suraksha="{{ suraksha_monthly|safe }}"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-12 col-xl-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5>Cash Flow Overview</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-6">
+                                        <div class="d-flex align-items-center">
+                                            <svg class="bi text-primary" width="32" height="32" fill="blue"
+                                                style="width:10px">
+                                                <use
+                                                    xlink:href="{% static 'vendors/bootstrap-icons/bootstrap-icons.svg#circle-fill' %}" />
+                                            </svg>
+                                            <h6 class="mb-0 ms-3 fs-6">Cash Inflow</h6>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <p class="mb-0 fs-6">{{inflow_percentage}}%</p>
+                                    </div>
+                                    <div class="col-12">
+                                        <div id="chart-europe"></div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-6">
+                                        <div class="d-flex align-items-center">
+                                            <svg class="bi text-success" width="32" height="32" fill="blue"
+                                                style="width:10px">
+                                                <use
+                                                    xlink:href="{% static 'vendors/bootstrap-icons/bootstrap-icons.svg#circle-fill' %}" />
+                                            </svg>
+                                            <h6 class="mb-0 ms-3 fs-6">Cash Outflow</h6>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <p class="mb-0 fs-6">{{outflow_percentage}}%</p>
+                                    </div>
+                                    <div class="col-12">
+                                        <div id="chart-america"></div>
+                                    </div>
+                                </div>
+                                
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-xl-8">
+                        <div class="card">
+                            <div class="card-header">
+                                <h4>Loan Repayment Analysis</h4>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive" style="overflow: hidden; outline: none;">
+                                    <table class="table table-hover table-lg">
+                                        <thead>
+                                            <tr>
+                                                <th>#</th>
+                                                <th>Name</th>
+                                                <th>Due Date</th>
+                                                <th>Due Amount</th>
+                                                <th>Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% if loans %}
+                                            {% for schedule in loans %}
+                                            <tr>
+                                                <td>{{ forloop.counter }}</td>
+                                                <td>{{ schedule.loan.customer_name }}</td>
+                                                <td>{{ schedule.repayment_date }}</td>
+                                                <td>{{ schedule.amount_paid }}</td>
+                                                <td>{{ schedule.status }}</td>
+                                            </tr>
+                                            {% endfor %}
+                                            {% endif %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-lg-3">
+                <div class="card">
+                    <div class="card-body py-4 px-5">
+                        <div class="d-flex align-items-center">
+                            <div class="avatar avatar-xl">
+                                <img src="{% static 'images/faces/1.jpg' %}" alt="Face 1">
+                            </div>
+                            <div class="ms-3 name">
+                                <h5 class="font-bold">{{ user.username|capfirst }}</h5>
+                                <h6 class="text-muted mb-4">{% if user.is_superuser %}
+                                    Superadmin
+                                {% elif user.is_staff %}
+                                    Admin
+                                {% else %}
+                                    Guest
+                                {% endif %}</h6>
+                                
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h4>Accounts</h4>
+                    </div>
+                    <div class="card-body">
+                        <div id="chart-visitors-profile" data-thanal="{{ thanal_count }}"
+                        data-suraksha="{{ suraksha_count }}"></div>
+                    </div>
+                </div>
+                <!-- <div class="card">
+                    <div class="card-header">
+                        <h4>Highest Transactions</h4>
+                    </div>
+                    <div class="card-content pb-4">
+                        <div class="recent-message d-flex px-4 py-3 align-items-center">
+                            <div class="circle-frequency me-3">
+                                 <span>Freq.</span>
+                            </div>
+                            <div class="ms-4 flex-grow-1">
+                                <h5 class="mb-1 fs-6">Name</h5>
+                                <div class="d-flex align-items-center mb-2">
+                                    
+                                    <small class="text-muted">Transactions</small>
+                                </div>
+                               
+                            </div>
+                        </div>
+                        
+                        {% for account in top_accounts %}
+                        <div class="recent-message d-flex px-4 py-3 align-items-center">
+                            <div class="circle-frequency me-3">
+                              <span>{{ account.frequency }}</span>  
+                            </div>
+                            <div class="ms-4 flex-grow-1">
+                                <h5 class="mb-1 fs-6">{{ account.display_name }}</h5>
+                                <div class="d-flex align-items-center mb-2">
+                                    
+                                    <small class="text-muted">Transactions</small>
+                                </div>
+                               
+                            </div>
+                        </div>
+                        {% endfor %}
+                        
+                    </div>
+                </div> -->
+                
+            </div>
+        </section>
+    </div>
+    
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'vendors/apexcharts/apexcharts.js' %}"></script>
+    <script src="{% static 'js/pages/dashboard.js' %}"></script>
+{% endblock %}

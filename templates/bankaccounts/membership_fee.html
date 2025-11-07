@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Membership Fee{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Fix for Django error messages */
+    .alert-error {
+        background-color: #f8d7da;
+        color: #842029;
+        border-color: #f5c2c7;
+    }
+    </style>
+{% endblock %}
+{% block back_button %}{% endblock %}
+{% block content %}
+
+{% if messages %}
+<div class="alert-container">
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} d-flex justify-content-between align-items-center">
+            <span>{{ message }}</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    {% endfor %}
+</div>
+
+
+
+{% endif %}
+
+<section id="basic-horizontal-layouts">
+    <div class="d-flex align-items-center justify-content-center" style="min-height: 85vh;">
+        <div class="col-md-6 col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title">Membership Fee</h4>
+                </div>
+                <div class="card-content">
+                    <div class="card-body">
+                        <form class="form form-horizontal" onsubmit="return validateForm()" method="post">
+                            {% csrf_token %}
+                            <div id="account_details">
+                            <div class="form-body">
+                                <div class="row">
+                                    <!-- Account Number -->
+                                    <div class="col-md-4">
+                                        <label>Account Number</label>
+                                    </div>
+                                    <div class="col-md-8 form-group">
+                                        <input type="text" id="account_number" class="form-control"
+                                            name="account_number" placeholder="Account Number" value="{{ account.account_number }}" required>
+                                        <p id="account_error" class="text-danger d-none">Account must start with TD or SD followed by numbers.</p>
+                                    </div>
+                                    <!-- Account Holder Name -->
+                                    <div class="col-md-4">
+                                        <label>Account Holder Name</label>
+                                    </div>
+                                    <div class="col-md-8 form-group">
+                                        <input type="text" id="account_holder_name" class="form-control"
+                                            name="account_holder_name" placeholder="Account Holder Name" value="{{account_holder|title}}" readonly>
+                                    </div>
+                                    <!-- Scheme -->
+                                    <div class="col-md-4">
+                                        <label>Scheme</label>
+                                    </div>
+                                    <div class="col-md-8 form-group">
+                                        <input type="text" id="scheme" class="form-control"
+                                            name="scheme" placeholder="Scheme" readonly value="{{account_type|title}}">
+                                    </div>
+
+                                    <!-- Paid Date -->
+                                    <div class="col-md-4">
+                                        <label>Paid Date</label>
+                                    </div>
+                                    <div class="col-md-8 form-group">
+                                        <input type="date" id="paid_date" class="form-control"
+                                            name="paid_date" placeholder="Paid Date">
+                                        <p id="paid_date_error" class="text-danger d-none">Please select a valid date.</p>
+                                    </div>
+                                    <!-- Amount -->
+                                    <div class="col-md-4">
+                                        <label>Membership Fee</label>
+                                    </div>
+                                    <div class="col-md-8 form-group">
+                                        <input type="text" id="amount" class="form-control"
+                                            name="membership_fee" placeholder="Membership Fee" required>
+                                        <p id="amount_error" class="text-danger d-none">Enter a valid amount (e.g., 100.00).</p>
+                                    </div>
+
+                                    <!-- Deposit Receipt Number -->
+                                    <!-- <div class="col-md-4">
+                                        <label>Receipt Number</label>
+                                    </div>
+                                    <div class="col-md-8 form-group">
+                                        <input type="text" id="receipt" class="form-control"
+                                            name="receipt" placeholder="Receipt" required>
+                                        <p id="receipt_error" class="text-danger d-none">Enter a valid receipt number</p>
+                                    </div> -->
+                        
+                                    <!-- Buttons -->
+                                    <div class="col-sm-12 d-flex justify-content-end">
+                                        <button type="submit" class="btn btn-success me-1 mb-1">Submit</button>
+                                        <button type="reset" class="btn btn-light-secondary me-1 mb-1" onclick="resetErrors()">Reset</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+</section>
+
+
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.getElementById("amount").addEventListener("input", function () {
+    let val = this.value;
+
+    // Remove all characters except digits and the first dot
+    val = val.replace(/[^0-9.]/g, '');  // Keep only digits and dots
+    const parts = val.split('.');
+    
+    // Keep only one dot and limit to 2 decimal places
+    if (parts.length > 2) {
+        val = parts[0] + '.' + parts[1];  // Remove extra dots
+    } else if (parts.length === 2) {
+        val = parts[0] + '.' + parts[1].slice(0, 2);  // Limit to 2 decimal places
+    }
+
+    // Remove leading zeros (but allow "0." for decimals like 0.50)
+    if (val.startsWith('0') && !val.startsWith('0.')) {
+        val = val.replace(/^0+/, '');
+    }
+
+    this.value = val;
+});
+
+    let timeout;
+    document.getElementById('account_number').addEventListener('keyup', function() {
+    var accountNumber = document.getElementById('account_number').value;
+    console.log('Account Number:', accountNumber);  // Check if value is being fetched
+
+    // Clear the previous timeout if it's still pending
+    clearTimeout(timeout);
+
+    // Set a new timeout to trigger the AJAX request after 500ms
+    timeout = setTimeout(function() {
+        console.log('Making AJAX request...');  // Check if the request is being triggered
+        if (accountNumber.trim() === "") {
+            document.getElementById('account_details').innerHTML = "";
+            return;
+        }
+
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', '/bankaccounts/get-account-details/?account_number=' + accountNumber, true);
+        xhr.setRequestHeader('Content-Type', 'application/json');
+
+        xhr.onload = function() {
+            if (xhr.status === 200) {
+                console.log('Response:', xhr.responseText);  // Check the response
+                var response = JSON.parse(xhr.responseText);
+
+                 // Check if the response contains an error or the account details
+        if (response.error) {
+            // If there's an error, show the error message (or you can show a different indication)
+            document.getElementById('account_error').innerHTML = response.error;
+            document.getElementById('account_error').classList.remove('d-none');
+        } else {
+            // Populate the readonly inputs with account details
+            document.getElementById('account_holder_name').value = response.full_name;
+            document.getElementById('scheme').value = response.scheme;
+
+            // Optionally, you can hide the error message if account details are found
+            document.getElementById('account_error').classList.add('d-none');
+        }
+            } else {
+                console.error('AJAX request failed with status:', xhr.status);  // Check for request failure
+            }
+        };
+
+        xhr.send();
+    }, 500);  // Wait 500ms after typing stops before sending request
+});
+
+
+
+
+// Auto-hide alerts after 3 seconds
+setTimeout(function() {
+    const alerts = document.querySelectorAll('.alert');
+    alerts.forEach(function(alert) {
+        alert.style.transition = "opacity 0.5s ease";  // Smooth fade out
+        alert.style.opacity = "0";  // Make it invisible
+        setTimeout(function() {
+            alert.remove();  // Remove the alert completely from DOM after fade
+        }, 500);  // Wait for fade out animation to finish
+    });
+}, 3000);  // 3 seconds after page load
+
+
+</script>
+{% endblock %}

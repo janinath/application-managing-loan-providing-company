@@ -1,0 +1,385 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}View Thanal Accounts{% endblock %}
+
+{% block extra_css %}
+
+
+{% endblock %}
+{% block page_title %}
+    Account Details
+{% endblock %}
+{% block content %}
+
+ <section class="section">
+                    <div class="row" id="table-borderless">
+                        <div class="col-12">
+                            <div class="card">
+                               
+                                <div class="card-body">
+                                    <div class="table-responsive printable" id="pdf-content">
+                                        <table class="table table-bordered mb-0">
+                                            <thead>
+                                                <tr class="table-success">
+                                                    <th class="text-primary">Fields</th>
+                                                    <th colspan="2" class="text-primary">Data</th>
+                                                  
+                                                </tr>
+                                            </thead>
+                  
+                                      <tbody>
+                <tr>
+                    <th>Account Number</th>
+                    <td>{{ account_holder.account_number }}</td>
+                    <!-- Photo cell starts here -->
+                    <th rowspan="3" class="text-center align-top" >
+                        {% if account_holder.photo %}
+                            <img src="{{ account_holder.photo.url }}" alt="Photo" class="img-thumbnail" style="max-height: 100px;">
+                        {% else %}
+                            <p class="text-muted">Photo Not Uploaded</p>
+                        {% endif %}
+                    </th>
+                </tr>
+                <tr><th>Full Name</th><td>{{ account_holder.full_name|title }}</td></tr>
+                <tr><th>Scheme</th><td>{{ account_holder.get_scheme_display|title }}</td></tr>
+               <!-- Photo column ends above after 6 rows -->
+                <tr><th>WhatsApp Number</th><td colspan="2">{{ account_holder.mobile_number }}</td></tr>
+                <tr><th>Name of Guardian</th><td colspan="2">{{ account_holder.name_of_guardian|title }}</td></tr>
+                <tr><th>Guardian Relationship</th ><td colspan="2">{{ account_holder.guardian_relationship_with_applicant|title }}</td></tr>
+
+                
+
+                <tr><th>Date of Birth</th><td colspan="2">{{ account_holder.date_of_birth }}</td></tr>
+                <tr><th>Email</th><td colspan="2">{{ account_holder.email|default:"Not Provided" }}</td></tr>
+                <tr><th>Aadhar Number</th><td colspan="2">{{ account_holder.aadhar_number }}</td></tr>
+                <tr><th>Name of Nominee</th><td colspan="2">{{ account_holder.name_of_nominee|title }}</td></tr>
+                <tr><th>Nominee Relationship</th><td colspan="2">{{ account_holder.nominee_relationship_with_applicant|title }}</td></tr>
+                <tr><th>Address</th><td colspan="2">{{ account_holder.address|title }}</td></tr>
+                <tr><th>Opening Balance</th><td colspan="2">₹{{ account_holder.balance }}</td></tr>
+                <tr><th>Loan Taken</th><td colspan="2">{{ account_holder.loan|yesno:"Yes,No" }}</td></tr>
+                <tr><th>Membership Fee Paid</th><td colspan="2">{{ account_holder.membership_fee_paid|yesno:"Yes,No" }}</td></tr>
+                <tr><th>Passbook Fee Paid</th><td colspan="2">{{ account_holder.passbook_fee_paid|yesno:"Yes,No" }}</td></tr>
+                <tr><th>Created At</th><td colspan="2">{{ account_holder.created_at|date:"F j, Y, g:i A"  }}</td></tr>
+                {% if account_holder.scheme == 'suraksha' and account_holder.parent_account %}
+                <tr><th>Thanal Account Number</th><td colspan="2">{{ account_holder.parent_account.account_number}}</td></tr>
+                
+                {% endif %}
+           
+                                      </tbody>
+
+                                        </table>
+
+                                    </div>
+                                   
+                                     <!-- Modal -->
+<div class="modal fade" id="confirmDeleteModal{{ account_holder.account_number }}" tabindex="-1" aria-labelledby="confirmDeleteLabel{{ account_holder.account_number }}" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="confirmDeleteLabel{{ account_holder.account_number }}">Confirm Closing</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                Are you sure you want to Close this account?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" onclick="submitDeleteForm('{{ account_holder.account_number }}')">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                         <table class="table table-borderless mb-0">
+                                        <tr>
+
+        <td  style="text-align: right;">
+            <form id="deleteForm{{ account_holder.account_number }}" action="{% url 'bankaccounts:close_account' account_holder.account_number %}" method="post">
+                {% csrf_token %}
+                {% if account_holder.is_active %}
+                <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal{{ account_holder.account_number }}">Close</button>
+                {% else %}
+                <span class="badge bg-secondary p-2">Closed</span>
+                {% endif %}
+            </form>
+           
+        </td>
+        <td> <button class="btn btn-primary" onclick="printcontent()">
+                        <i class="bi bi-printer"></i> Print
+                    </button></td>
+                    <td>
+                        <button class="btn btn-warning" onclick="downloadContent('{{ account_holder.account_number }}')">
+                        <i class="bi bi-download"></i> Download
+                    </button>
+                    </td>
+    </tr>
+                                    </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </section>
+
+<div id="pdf-wrapper" style="display: none;padding: 0; margin: 0;"></div>
+
+
+
+<!-- downloadDetails -->
+ <div class="modal-body downloadDetails d-none" id="printdata">
+    <div style="position: relative; display: inline-block; width: 100%;">
+        
+        <!-- ✅ PHOTO OUTSIDE TABLE BUT ALIGNED TO TOP RIGHT -->
+        <div style="position: absolute; top: 0; right: 0; padding: 1px;">
+            {% if account_holder.photo %}
+                <img src="{{ account_holder.photo.url }}" alt="Photo"
+                     class="img-thumbnail"
+                     style="max-height: 100px; border:none">
+            {% else %}
+                <p class="text-muted">Photo Not Uploaded</p>
+            {% endif %}
+        </div>
+
+        <!-- ✅ YOUR TABLE GOES HERE -->
+        <div class="table-responsive">
+            <table class="table table-borderless align-middle" style="border-collapse: collapse; width: 100%;">
+                <tbody>
+                    <tr><th style="border: 1px solid #e0e5de;">Account Number</th><td style="border: 1px solid #e0e5de;">{{ account_holder.account_number }}</td></tr>
+                    <tr><th style="border: 1px solid #e0e5de;">Full Name</th><td style="border: 1px solid #e0e5de;">{{ account_holder.full_name|title }}</td></tr>
+                    <tr><th style="border: 1px solid #e0e5de;">Scheme</th><td style="border: 1px solid #e0e5de;">{{ account_holder.get_scheme_display|title }}</td></tr>
+                     <tr><th style="border: 1px solid #e0e5de;">WhatsApp Number</th><td colspan="2" style="border: 1px solid #e0e5de;">{{ account_holder.mobile_number }}</td></tr>
+                <tr><th style="border: 1px solid #e0e5de;">Name of Guardian</th><td colspan="2" style="border: 1px solid #e0e5de;">{{ account_holder.name_of_guardian|title }}</td></tr>
+                <tr><th style="border: 1px solid #e0e5de;">Guardian Relationship</th><td colspan="2" style="border: 1px solid #e0e5de;">{{ account_holder.guardian_relationship_with_applicant|title }}</td></tr>
+                <tr><th style="border: 1px solid #e0e5de;">Date of Birth</th><td colspan="2" style="border: 1px solid #e0e5de;">{{ account_holder.date_of_birth }}</td></tr>
+                <tr><th style="border: 1px solid #e0e5de;">Email</th><td colspan="2" style="border: 1px solid #e0e5de;">{{ account_holder.email|default:"Not Provided" }}</td></tr>
+                <tr><th style="border: 1px solid #e0e5de;">Aadhar Number</th><td colspan="2" style="border: 1px solid #e0e5de;">{{ account_holder.aadhar_number }}</td></tr>
+                <tr><th style="border: 1px solid #e0e5de;">Name of Nominee</th><td colspan="2" style="border: 1px solid #e0e5de;">{{ account_holder.name_of_nominee|title }}</td></tr>
+                <tr><th style="border: 1px solid #e0e5de;">Nominee Relationship</th><td colspan="2" style="border: 1px solid #e0e5de;">{{ account_holder.nominee_relationship_with_applicant|title }}</td></tr>
+                <tr><th style="border: 1px solid #e0e5de;">Address</th><td colspan="2" style="border: 1px solid #e0e5de;">{{ account_holder.address|title }}</td></tr>
+                <tr><th style="border: 1px solid #e0e5de;">Opening Balance</th><td colspan="2" style="border: 1px solid #e0e5de;">₹{{ account_holder.balance }}</td></tr>
+                <tr><th>Loan Taken</th><td colspan="2">{{ account_holder.loan|yesno:"Yes,No" }}</td></tr>
+                <tr><th>Membership Fee Paid</th><td colspan="2">{{ account_holder.membership_fee_paid|yesno:"Yes,No" }}</td></tr>
+                <tr><th>Passbook Fee Paid</th><td colspan="2">{{ account_holder.passbook_fee_paid|yesno:"Yes,No" }}</td></tr>
+                <tr><th style="border: 1px solid #e0e5de;">Created At</th><td colspan="2" style="border: 1px solid #e0e5de;">{{ account_holder.created_at|date:"F j, Y, g:i A" }}</td></tr>
+            </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<script>
+    function submitDeleteForm(accountNumber) {
+        const form = document.getElementById('deleteForm' + accountNumber);
+        form.submit();
+    }
+
+    const logoURL = "{% static 'images/logo/thanal.png' %}";
+    function printcontent() {
+    const printableContent = document.querySelector(".downloadDetails").innerHTML;
+    const currentDate = new Date().toLocaleDateString();
+
+    const win = window.open('', '', 'height=900,width=1000');
+    win.document.write(`
+        <html>
+        <head>
+            <style>
+                body {
+                    font-family: Arial, sans-serif;
+                    padding: 20px
+                }
+                .header {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    border-bottom: 1px solid #ccc;
+                    padding-bottom: 10px;
+                    margin-bottom: 20px;
+                }
+                
+                .logo img {
+                    max-height: 60px;
+                }
+                .print-date {
+                    font-size: 14px;
+                    color: #555;
+                }
+                .content {
+                    width: 100%;
+                }
+                    th, td {
+                text-align: left;
+                padding: 8px;
+                vertical-align: top;
+                }
+                @media print {
+                    .no-print {
+                        display: none !important;
+                    }
+                }
+                table, th, tr, td{
+                    border:1px solid #e0e5de;
+                    border-collapse: collapse;
+                }
+                th , tr{
+                   color:#5a5b5a;
+                   padding:8px;
+                }   
+                 table{
+                   width: 100%;
+                   } 
+                   .img-thumbnail {
+                    height: 100px;
+                    border: 1px solid #ccc;
+                    padding: 4px;
+                    border-radius: 4px;
+                }  
+            </style>
+        </head>
+        <body>
+            <div class="header">
+                <div class="logo">
+                    <img src="${logoURL}" alt="Thanal Logo" class="logo" width="50px">
+                </div>
+                <div class="print-date">
+                    Printed on: ${currentDate}
+                </div>
+            </div>
+            <div class="content" style="margin-top: 20px;align: center;">
+                <h1 style="text-align: center;">Account Details</h1>
+                ${printableContent}
+            </div>
+        </body>
+        </html>
+    `);
+
+    win.document.close();
+    win.print();
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<script>
+// Your other functions (submitDeleteForm, etc.) can remain here
+
+function downloadContent(accountNumber) {
+    // 1. Get the data and content needed for the PDF
+    const printableContentEl = document.querySelector(".downloadDetails");
+    const printableContentHTML = printableContentEl.innerHTML;
+    const logoURL = "{% static 'images/logo/thanal.png' %}";
+    const currentDate = new Date().toLocaleDateString();
+
+    // 2. Create a temporary, off-screen container for the PDF content
+    const pdfContainer = document.createElement('div');
+    pdfContainer.style.position = 'absolute';
+    pdfContainer.style.left = '-9999px'; // Move it off-screen
+    pdfContainer.style.width = '900px'; // Set a consistent width for rendering
+
+    // 3. Build the full HTML structure inside the temporary container
+    //    This includes the styles, header, logo, date, and the main content.
+    pdfContainer.innerHTML = `
+        <html>
+        <head>
+            <style>
+                body { font-family: Arial, sans-serif;padding-right: 20px; }
+                .header {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    border-bottom: 1px solid #ccc;
+                    padding-bottom: 10px;
+                    margin-bottom: 20px;
+                }
+                .logo { max-height: 60px; }
+                .print-date { font-size: 14px; color: #555;margin-right: 20px; }
+                table {
+        width: 100%;
+        border-collapse: collapse;
+        border: 1px solid #ccc;
+    }
+
+    th, td {
+        border: 1px solid #ccc;
+        padding: 8px;
+        text-align: left;
+        vertical-align: top;
+    }
+
+    tr {
+        border: 1px solid #ccc;
+    }
+
+            </style>
+        </head>
+        <body>
+            <div class="header">
+                <div>
+                    <img src="${logoURL}" alt="Thanal Logo" class="logo" style="margin:20px">
+                </div>
+                <div class="print-date" style="margin-right:20px">
+                    Printed on: ${currentDate}
+                </div>
+            </div>
+            <div class="content" style="margin: 20px;">
+                <h2 style="text-align: center;">Account Details</h2>
+                ${printableContentHTML}
+            </div>
+        </body>
+        </html>
+    `;
+
+    // 4. Add the container to the document body so html2canvas can render it
+    document.body.appendChild(pdfContainer);
+
+    // 5. Use html2canvas to capture the *entire* temporary container
+    html2canvas(pdfContainer, {
+        scale: 2, // Higher scale for better quality
+        useCORS: true // Needed for external images
+    }).then(canvas => {
+        // Once captured, remove the temporary container from the DOM
+        document.body.removeChild(pdfContainer);
+
+        const imgData = canvas.toDataURL('image/jpeg', 1.0);
+        const pdf = new jspdf.jsPDF('p', 'mm', 'a4');
+
+        const pageWidth = pdf.internal.pageSize.getWidth();
+        const pageHeight = pdf.internal.pageSize.getHeight();
+        const imgWidth = pageWidth;
+        const imgHeight = canvas.height * imgWidth / canvas.width;
+
+        let heightLeft = imgHeight;
+        let position = 0;
+
+        // Add the first page
+        pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
+        heightLeft -= pageHeight;
+
+        // Add new pages if the content is long
+        while (heightLeft > 0) {
+            position = position - pageHeight;
+            pdf.addPage();
+            pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
+            heightLeft -= pageHeight;
+        }
+
+        pdf.save(`${accountNumber}_Details.pdf`);
+    });
+}
+</script>
+
+
+{% endblock %}
+
+
+

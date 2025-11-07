@@ -1,0 +1,289 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load custom_filters %}
+{% block title %}Day Book{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'vendors/simple-datatables/style.css' %} ">
+    <link rel="stylesheet" href="{% static 'css/custom/custom_table.css' %}">
+
+{% endblock %}
+
+{% block page_title %}Day Book{% endblock %}
+{% block back_button %}{% endblock %}
+{% block button %}<!-- Filter Button -->
+<button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#filterModal">
+    <i class="bi bi-funnel-fill"></i> Filter
+</button>
+{% endblock %}
+{% block content %}
+{% if messages %}
+
+  <div id="toast-container" style="position: fixed; top: 20px; right: 10px; z-index: 9999;width: 75vw">
+    {% for message in messages %}
+      <div class="toast-message alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    {% endfor %}
+  </div>
+
+
+  {% endif %}
+        <section class="section" style="min-height: 75vh;">
+            <div class="card">
+                <div class="card-header">
+                    {% if request.GET.start_date and request.GET.end_date %}
+  <p>Showing results from <strong>{{ request.GET.start_date }}</strong> to <strong>{{ request.GET.end_date }}</strong></p>
+{% endif %}
+
+                </div>
+                <div class="card-body">
+<form method="get" id="perPageForm" class="d-flex flex-wrap w-100">
+  <!-- Per page select -->
+  <div class="d-flex align-items-left me-3">
+    <label for="perPageSelect" class="me-2 mb-0"></label>
+    <select name="per_page" id="perPageSelect" class="form-select form-select-sm w-auto" onchange="this.form.submit();">
+      <option value="5" {% if request.GET.per_page == "5" %}selected{% endif %}>5</option>
+      <option value="10" {% if request.GET.per_page == "10" %}selected{% endif %}>10</option>
+      <option value="25" {% if request.GET.per_page == "25" or not request.GET.per_page %}selected{% endif %}>25</option>
+      <option value="50" {% if request.GET.per_page == "50" %}selected{% endif %}>50</option>
+    </select>
+    <span class="ms-2">Entries per page</span>
+  </div>
+
+  <!-- Search input -->
+<div class="ms-auto" style="width: 270px;">
+  <div class="input-group input-group-sm">
+    <input type="text" name="search" value="{{ request.GET.search }}" class="form-control" placeholder="Search anything..." />
+
+    {% if request.GET.search %}
+      <a href="{% url 'transactions:day_book' %}?start_date={{ start_date }}&end_date={{ end_date }}" class="btn btn-outline-secondary" title="Clear search">
+        ✖
+      </a>
+    {% endif %}
+  </div>
+</div>
+
+</form>
+                    <table class="table table-striped" id="table1">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Date</th>
+                                <th>Reference Number</th>
+                                <!-- <th>Type of Flow</th> -->
+                                <th>Account Number</th>
+                                <th>Category/Scheme</th>
+                                <th>Amount</th>
+                                <th>Remove</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if items %}
+                            {% for transaction in items   %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td>{{ transaction.timestamp |date:"M d, Y" }}</td>
+                                <td>{{ transaction.transaction_number }}</td>
+                                <!-- <td>{% if transaction.description == 'Income' %}
+                                    <span class="badge bg-success">Income</span>
+                                    {% elif transaction.description == 'Expense' %}
+                                    <span class="badge bg-danger">Expense</span>
+                                    {% else %}
+                                    <span class="badge bg-info">{{ transaction.description }}</span>
+                                    {% endif %}
+                                </td> -->
+                                <!-- <td>{% if transaction.scheme_type == 'Unknown' %}
+                                    {{ transaction.description }}
+                                    {% else %}
+                                    {{ transaction.scheme_type }}
+                                    {% endif %}
+                                </td> -->
+                                <td>{{ transaction.account_number }}</td>
+                                {%  if transaction.transaction_number|slice:":2" == "LD" or transaction.transaction_number|slice:":2" == "LD" %}
+                                <td>Loan Disbursement</td>
+                                {% else %}
+                                <td>{{ transaction.transaction_type|replace_underscore_with_space }} {{ transaction.scheme_type|replace_underscore_with_space }}</td>
+                                {% endif %}
+                                <td>{{ transaction.amount }}</td>
+                              
+                                <td>
+
+                                   {% if transaction.transaction_type != 'loan_repayment' and not transaction.is_loan_disbursement %}
+    <a href="#" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal{{ transaction.id }}">
+        <i class="bi bi-trash"></i>
+    </a>
+{% endif %}
+
+                                </td>
+                           
+                               </tr>
+<!-- Confirmation Modal for Deletion -->
+ <div class="modal fade" id="confirmDeleteModal{{ transaction.id }}" tabindex="-1" aria-labelledby="confirmDeleteLabel{{ transaction.id }}" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title" id="confirmDeleteLabel{{ transaction.id }}">Confirm Delete</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <div class="modal-body">
+        Are you sure you want to delete this item?
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <a href="{% url 'transactions:delete_transaction' transaction.id %}" class="btn btn-danger">Delete</a>
+      </div>
+
+    </div>
+  </div>
+</div>
+                                {% endfor %}
+                             {% else %}
+                             <!-- <h2>No transactions</h2> -->
+                             {% endif %}   
+                            
+                            
+                          
+                           
+                          
+                            
+                        </tbody>
+                    </table>
+
+
+
+                    <!-- Pagination Controls -->
+<nav aria-label="Page navigation" class="mt-0">
+  <ul class="pagination justify-content-end">
+    {% if items.has_previous %}
+      <li class="page-item">
+        <a class="page-link" href="?{% if request.GET.per_page %}per_page={{ request.GET.per_page }}&{% endif %}page={{ items.previous_page_number }}" aria-label="Previous">
+          <span aria-hidden="true">&laquo;</span>
+        </a>
+      </li>
+    {% else %}
+      <li class="page-item disabled">
+        <span class="page-link">&laquo;</span>
+      </li>
+    {% endif %}
+
+    {% for num in items.paginator.page_range %}
+      {% if items.number == num %}
+        <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+      {% elif num > items.number|add:'-3' and num < items.number|add:'3' %}
+        <li class="page-item">
+          <a class="page-link" href="?{% if request.GET.per_page %}per_page={{ request.GET.per_page }}&{% endif %}page={{ num }}">{{ num }}</a>
+        </li>
+      {% endif %}
+    {% endfor %}
+
+    {% if items.has_next %}
+      <li class="page-item">
+        <a class="page-link" href="?{% if request.GET.per_page %}per_page={{ request.GET.per_page }}&{% endif %}page={{ items.next_page_number }}" aria-label="Next">
+          <span aria-hidden="true">&raquo;</span>
+        </a>
+      </li>
+    {% else %}
+      <li class="page-item disabled">
+        <span class="page-link">&raquo;</span>
+      </li>
+    {% endif %}
+  </ul>
+</nav>
+                </div>
+            </div>
+
+        </section>
+
+ 
+<!-- Filter Modal -->
+<div class="modal fade" id="filterModal" tabindex="-1" aria-labelledby="filterModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <form method="get">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="filterModalLabel">Filter Transactions</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="start_date" class="form-label">Start Date</label>
+            <input type="date" class="form-control" id="start_date" name="start_date" value="{{start_date}}" required>
+          </div>
+          <div class="mb-3">
+            <label for="end_date" class="form-label">End Date</label>
+            <input type="date" class="form-control" id="end_date" name="end_date" value="{{end_date}}" required>
+              <div id="dateError" class="text-danger small mt-1" style="display: none;"></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <a href="{% url 'transactions:day_book' %}" class="btn btn-secondary">Remove Filter</a>
+          <button type="submit" class="btn btn-primary">Apply Filter</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'vendors/simple-datatables/simple-datatables.js' %} "></script>
+<script>
+    // Simple Datatable
+    let table1 = document.querySelector('#table1');
+   let dataTable = new simpleDatatables.DataTable(table1,{
+      paging: false,  // ✅ Keep it true so {select} doesn't throw error
+  searchable: false,
+    });</script>
+<script>
+  //end date error in filter
+document.addEventListener("DOMContentLoaded", function () {
+  const startDate = document.getElementById("start_date");
+  const endDate = document.getElementById("end_date");
+  const dateError = document.getElementById("dateError");
+  const form = startDate.closest("form");
+
+  function validateDates() {
+    if (startDate.value && endDate.value && endDate.value < startDate.value) {
+      dateError.textContent = "End Date cannot be before Start Date.";
+      dateError.style.display = "block";
+      return false;
+    } else {
+      dateError.textContent = "";
+      dateError.style.display = "none";
+      return true;
+    }
+  }
+
+  // Validate on change/input
+  startDate.addEventListener("input", function () {
+    endDate.min = this.value;
+    validateDates();
+  });
+
+  endDate.addEventListener("input", validateDates);
+
+  // Validate on submit
+  form.addEventListener("submit", function (e) {
+    if (!validateDates()) {
+      e.preventDefault();
+    }
+  });
+});
+</script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    setTimeout(function () {
+      const toast = document.getElementById('toast-container');
+      if (toast) {
+        toast.style.transition = 'opacity 0.5s ease';
+        toast.style.opacity = 0;
+        setTimeout(() => toast.remove(), 500);  // Remove after fade-out
+      }
+    }, 3000);  // Show for 3 seconds
+  });
+</script>
+{% endblock %}

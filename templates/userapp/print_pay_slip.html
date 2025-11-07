@@ -1,0 +1,368 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}View Thanal Accounts{% endblock %}
+
+{% block extra_css %}
+
+
+{% endblock %}
+{% block page_title %}
+    Pay slips
+{% endblock %}
+{% block content %}
+
+ <section class="section">
+                    <div class="row" id="table-borderless">
+                        <div class="col-12">
+                            <div class="card">
+                               
+                                <div class="card-body">
+                                    <div class="table-responsive printable downloadDetails" id="pdf-content">
+                                       <table class="table table-bordered mb-0">
+    <thead>
+        <tr class="table-success">
+            <th class="text-primary">Fields</th>
+            <th class="text-primary">Data</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% if payment.employee.employee_id %}
+        <tr>
+            <th>Employee ID</th>
+            <td>{{ payment.employee.employee_id }}</td>
+        </tr>
+        {% endif %}
+
+        {% if payment.employee.name %}
+        <tr>
+            <th>Full Name</th>
+            <td>{{ payment.employee.name|title }}</td>
+        </tr>
+        {% endif %}
+
+        {% if payment.employee.designation %}
+        <tr>
+            <th>Designation</th>
+            <td>{{ payment.employee.designation|title }}</td>
+        </tr>
+        {% endif %}
+
+        {% if payment.employee.whatsapp_number %}
+        <tr>
+            <th>WhatsApp Number</th>
+            <td>{{ payment.employee.whatsapp_number }}</td>
+        </tr>
+        {% endif %}
+
+        {% if payment.employee.thanal_account.account_number %}
+        <tr>
+            <th>Account Number</th>
+            <td>{{ payment.employee.thanal_account.account_number }}</td>
+        </tr>
+        {% endif %}
+
+        {% if payment.employee.monthly_salary %}
+        <tr>
+            <th>Monthly Salary</th>
+            <td>{{ payment.employee.monthly_salary }}</td>
+        </tr>
+        {% endif %}
+
+        {% if payment.pay_date %}
+        <tr>
+            <th>Pay Date</th>
+            <td>{{ payment.pay_date|date:"F j, Y" }}</td>
+        </tr>
+        {% endif %}
+
+        {% if payment.amount_paid %}
+        <tr>
+            <th>Amount Paid</th>
+            <td>{{ payment.amount_paid }}</td>
+        </tr>
+        {% endif %}
+
+        {% if payment.salary_month %}
+        <tr>
+            <th>Salary Month</th>
+            <td>{{ payment.salary_month|date:"F Y" }}</td>
+        </tr>
+        {% endif %}
+
+        {% if payment.remark %}
+        <tr>
+            <th>Remark</th>
+            <td>{{ payment.remark }}</td>
+        </tr>
+        {% endif %}
+
+        {% if payment.created_at %}
+        <tr>
+            <th>Created At</th>
+            <td>{{ payment.created_at|date:"F j, Y, g:i A" }}</td>
+        </tr>
+        {% endif %}
+
+        {% if payment.status %}
+        <tr>
+            <th>Status</th>
+            {% if payment.status == 'Partially_Paid' %}
+            <td>Partially Paid</td>
+            {% else %}
+            <td>{{ payment.status|title }}</td>
+            {% endif %}
+        </tr>
+        {% endif %}
+    </tbody>
+</table>
+
+
+                                    </div>
+                                   
+
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                         <table class="table table-borderless mb-0">
+                                        <tr>
+
+       
+                                            
+        <td> <button class="btn btn-primary" onclick="printcontent()">
+                        <i class="bi bi-printer"></i> Print
+                    </button></td>
+                    <td>
+                        <button class="btn btn-warning" onclick="downloadContent('{{ account_holder.account_number }}')">
+                        <i class="bi bi-download"></i> Download
+                    </button>
+                    </td>
+    </tr>
+                                    </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </section>
+
+<div id="pdf-wrapper" style="display: none;padding: 0; margin: 0;"></div>
+
+
+
+
+
+{% endblock %}
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<script>
+    function submitDeleteForm(accountNumber) {
+        const form = document.getElementById('deleteForm' + accountNumber);
+        form.submit();
+    }
+
+    const logoURL = "{% static 'images/logo/thanal.png' %}";
+    function printcontent() {
+    const printableContent = document.querySelector(".downloadDetails").innerHTML;
+    const currentDate = new Date().toLocaleDateString();
+
+    const win = window.open('', '', 'height=900,width=1000');
+    win.document.write(`
+        <html>
+        <head>
+            <style>
+                body {
+                    font-family: Arial, sans-serif;
+                    padding: 20px
+                }
+                .header {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    border-bottom: 1px solid #ccc;
+                    padding-bottom: 10px;
+                    margin-bottom: 20px;
+                }
+                
+                .logo img {
+                    max-height: 60px;
+                }
+                .print-date {
+                    font-size: 14px;
+                    color: #555;
+                }
+                .content {
+                    width: 100%;
+                }
+                    th, td {
+                text-align: left;
+                padding: 8px;
+                vertical-align: top;
+                }
+                @media print {
+                    .no-print {
+                        display: none !important;
+                    }
+                }
+                table, th, tr, td{
+                    border:1px solid #e0e5de;
+                    border-collapse: collapse;
+                }
+                th , tr{
+                   color:#5a5b5a;
+                   padding:8px;
+                }   
+                 table{
+                   width: 100%;
+                   } 
+                   .img-thumbnail {
+                    height: 100px;
+                    border: 1px solid #ccc;
+                    padding: 4px;
+                    border-radius: 4px;
+                }  
+            </style>
+        </head>
+        <body>
+            <div class="header">
+                <div class="logo">
+                    <img src="${logoURL}" alt="Thanal Logo" class="logo" width="50px">
+                </div>
+                <div class="print-date">
+                    Printed on: ${currentDate}
+                </div>
+            </div>
+            <div class="content" style="margin-top: 20px;align: center;">
+                <h1 style="text-align: center;">Account Details</h1>
+                ${printableContent}
+            </div>
+        </body>
+        </html>
+    `);
+
+    win.document.close();
+    win.print();
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<script>
+// Your other functions (submitDeleteForm, etc.) can remain here
+
+function downloadContent(accountNumber) {
+    // 1. Get the data and content needed for the PDF
+    const printableContentEl = document.querySelector(".downloadDetails");
+    const printableContentHTML = printableContentEl.innerHTML;
+    const logoURL = "{% static 'images/logo/thanal.png' %}";
+    const currentDate = new Date().toLocaleDateString();
+
+    // 2. Create a temporary, off-screen container for the PDF content
+    const pdfContainer = document.createElement('div');
+    pdfContainer.style.position = 'absolute';
+    pdfContainer.style.left = '-9999px'; // Move it off-screen
+    pdfContainer.style.width = '900px'; // Set a consistent width for rendering
+
+    // 3. Build the full HTML structure inside the temporary container
+    //    This includes the styles, header, logo, date, and the main content.
+    pdfContainer.innerHTML = `
+        <html>
+        <head>
+            <style>
+                body { font-family: Arial, sans-serif;padding-right: 20px; }
+                .header {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    border-bottom: 1px solid #ccc;
+                    padding-bottom: 10px;
+                    margin-bottom: 20px;
+                }
+                .logo { max-height: 60px; }
+                .print-date { font-size: 14px; color: #555;margin-right: 20px; }
+                table {
+        width: 100%;
+        border-collapse: collapse;
+        border: 1px solid #ccc;
+    }
+
+    th, td {
+        border: 1px solid #ccc;
+        padding: 8px;
+        text-align: left;
+        vertical-align: top;
+    }
+
+    tr {
+        border: 1px solid #ccc;
+    }
+
+            </style>
+        </head>
+        <body>
+            <div class="header">
+                <div>
+                    <img src="${logoURL}" alt="Thanal Logo" class="logo" style="margin:20px">
+                </div>
+                <div class="print-date" style="margin-right:20px">
+                    Printed on: ${currentDate}
+                </div>
+            </div>
+            <div class="content" style="margin: 20px;">
+                <h2 style="text-align: center;">Account Details</h2>
+                ${printableContentHTML}
+            </div>
+        </body>
+        </html>
+    `;
+
+    // 4. Add the container to the document body so html2canvas can render it
+    document.body.appendChild(pdfContainer);
+
+    // 5. Use html2canvas to capture the *entire* temporary container
+    html2canvas(pdfContainer, {
+        scale: 2, // Higher scale for better quality
+        useCORS: true // Needed for external images
+    }).then(canvas => {
+        // Once captured, remove the temporary container from the DOM
+        document.body.removeChild(pdfContainer);
+
+        const imgData = canvas.toDataURL('image/jpeg', 1.0);
+        const pdf = new jspdf.jsPDF('p', 'mm', 'a4');
+
+        const pageWidth = pdf.internal.pageSize.getWidth();
+        const pageHeight = pdf.internal.pageSize.getHeight();
+        const imgWidth = pageWidth;
+        const imgHeight = canvas.height * imgWidth / canvas.width;
+
+        let heightLeft = imgHeight;
+        let position = 0;
+
+        // Add the first page
+        pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
+        heightLeft -= pageHeight;
+
+        // Add new pages if the content is long
+        while (heightLeft > 0) {
+            position = position - pageHeight;
+            pdf.addPage();
+            pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
+            heightLeft -= pageHeight;
+        }
+
+        pdf.save(`${accountNumber}_Details.pdf`);
+    });
+}
+</script>
+
+
+{% endblock %}
+
+
+

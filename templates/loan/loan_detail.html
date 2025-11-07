@@ -1,0 +1,686 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Loan Details{% endblock %}
+
+{% block extra_css %}
+<style>
+  .modal-footer{
+    border-top: none;
+  }
+  .status-approved {
+  background-color: green;
+  color: white;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+
+.status-rejected {
+  background-color: red;
+  color: white;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+@media print {
+    .no-print {
+        display: none !important;
+    }
+}
+
+</style>
+{% endblock %}
+
+{% block page_title %}Loan Details: {{ loan.loan_id }}{% endblock %}
+{% block button %}
+{% if loan.status == 'pending' or loan.status == 'Pending' %}
+<a class="btn btn-outline-primary" id="edit-btn" href="{% url 'loan:route_to_add_security' loan_security.loan_security_id %}"><i class="bi bi-pencil"></i></a>
+{% endif %}
+                    <button class="btn btn-primary" onclick="printData()">
+                        <i class="bi bi-printer"></i> Print
+                    </button>
+                    <button class="btn btn-warning" onclick="downloadDetails()">
+                        <i class="bi bi-download"></i> Download
+                    </button>
+                    
+{% endblock %}
+{% block content %}
+<div id="custom-alert-container"></div>
+
+{% if messages %}
+  <div id="alert-container" style="position: fixed; top: 20px; right: 20px; z-index: 1050; width: auto;">
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags }} alert-dismissible fade show mb-2" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+    {% if error_message %}
+        <div id="alertMessage" class="alert alert-danger d-flex justify-content-between align-items-center">
+            <span>{{ error_message }}</span>
+            {% if account %}
+                <div>
+                    <a href="{% url 'loan:loan_issuance' account.account_number %}" class="btn btn-sm mx-2 text-white">
+                        Proceed with Loan
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    {% endif %}
+
+
+
+<section class="section">
+                    <div class="row" id="table-borderless">
+                        <div class="col-12">
+                            <div class="card">
+                                                               <div class="card-content">
+                                   
+                                    <div class="table-responsive printable">
+                                       <table class="table table-bordered mb-0">
+    <tbody>
+        <tr>
+            <th>Account Number</th>
+            <td>{{ loan.account.account_number }}</td>
+        </tr>
+        <tr>
+            <th>Customer Name</th>
+            <td>{{ loan.customer_name|title }}</td>
+        </tr>
+        <tr>
+            <th>WhatsApp Number</th>
+            <td>{{ loan.account.mobile_number }}</td>
+        </tr>
+        <tr>
+            <th>Aadhar Number</th>
+            <td>{{ loan.account.aadhar_number }}</td>
+        </tr>
+        <tr>
+            <th>Scheme</th>
+            <td>{{ loan.scheme|capfirst }}</td>
+        </tr>
+        <tr>
+            <th>Amount</th>
+            <td>{{ loan.amount }}</td>
+        </tr>
+       {% if loan_security %}
+        <tr>
+            <th>Loan Security ID</th>
+            <td>{{ loan_security.loan_security_id }}</td>
+        </tr>
+        <tr>
+            <th>Security Type</th>
+            <td>{{ loan_security.security_type|capfirst }}</td>
+        </tr>
+        
+        {% endif %}
+        {% if gold_security %}
+        {% for gold in gold_security %}
+        <tr>
+            <th>Item Type/Custom Item Name</th>
+            <td>
+                {% if gold.item_type %}
+                    {{ gold.item_type|title }}
+                {% else %}
+                    {{ gold.custom_item_name|title }}
+                {% endif %}
+            </td>
+        </tr>
+        
+        <tr>
+            <th>Quantity</th>
+            <td>{{ gold.quantity }}</td>
+        </tr>
+        <tr>
+            <th>Total Weight</th>
+            <td>{{ gold.total_weight }} grams</td>
+        </tr>
+        {% if gold.custodian %}
+        <tr>
+            <th>Custodian</th>
+            <td>{{ gold.custodian|title }}</td>
+        </tr>
+        {% endif %}
+        {% endfor %}
+        {% endif %}
+        {% if vehicle_security %}
+        {% for vehicle in vehicle_security %}
+        <tr>
+            <th>RC Number</th>
+            <td>{{ vehicle.rc_number }}</td>
+        </tr>
+        <tr>
+            <th>Registration Number</th>
+            <td>{{ vehicle.registration_number }}</td>
+        </tr>
+        <tr>
+            <th>Model</th>
+            <td>{{ vehicle.model }}</td>
+        </tr>
+        <tr>
+            <th>Manufacture Year</th>
+            <td>{{ vehicle.manufacture_year }}</td>
+        </tr>
+        {% if vehicle.custodian %}
+        <tr>
+            <th>Custodian</th>
+            <td>{{ vehicle.custodian|title }}</td>
+        </tr>
+        {% endif %}
+        {% endfor %}
+        {% endif %}
+        {% if land_security %}
+        {% for land in land_security %}
+        <tr>
+            <th>Document Name</th>
+            <td>{{ land.document_name|title }}</td>
+        </tr>
+        <tr>
+            <th>Document Number</th>
+            <td>{{ land.document_number }}</td>
+        </tr>
+        <tr>
+            <th>Land Details</th>
+            <td>{{ land.land_details }}</td>
+        </tr>
+        {% if land.custodian %}
+        <tr>
+            <th>Custodian</th>
+            <td>{{ land.custodian|title }}</td>
+        </tr>
+        {% endif %}
+        {% endfor %}
+        {% endif %}
+        {% if other_security %}
+        {% for other in other_security %}
+        <tr>
+            <th>Description</th>
+            <td>{{ other.description }}</td>
+        </tr>
+        {% if other.custodian %}
+        <tr>
+            <th>Custodian</th>
+            <td>{{ other.custodian|title }}</td>
+        </tr>
+        {% endif %}
+        {% endfor %}
+        {% endif %}
+        <tr>
+            <th>Created At</th>
+            <td>{{ loan.created_at|date:"F j, Y" }}</td>
+        </tr>
+        <input type="hidden" id="created_date" value="{{ loan.created_at|date:'Y-m-d' }}">
+        <tr>
+            <th>Status</th>
+            <td ><span id="loan-status"></span>{% if loan.status == 'pending' or loan.status == 'Pending' %}
+                <span class="badge bg-warning text-dark" id="pendingspan">Pending</span>
+            {% elif loan.status == 'approved' or loan.status == 'Approved' %}
+                <span class="badge bg-success">Approved</span>
+            {% elif loan.status == 'Rejected' or loan.status == 'rejected' %}
+                <span class="badge bg-danger">Rejected</span>
+            {% elif loan.status == 'Closed' or loan.status == 'closed' %}
+                <span class="badge bg-info">Closed</span>
+            {% else %}
+
+                <span class="badge btn-light-secondary"></span>
+            {% endif %}</td>
+            </td>
+        </tr>
+        {% if loan.status == 'closed' %}
+        <tr>
+            <th>Closed Date</th>
+            <td>{{loan.loan_closed_date|date:"F j, Y"}}</td>
+        </tr>
+        {% endif %}
+
+        <tr class="no-print">
+            <th>Actions</th>
+            <td>
+                {% if loan.status == 'pending' %}
+    {% if gold_security or vehicle_security or land_security or other_security %}
+        <div id="action-buttons">
+            <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#approveModal">Approve</button>
+            <button class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#statusModal">Reject</button>
+        </div>
+    {% else %}
+        <div id="action-buttons">
+            <button type="button" class="btn btn-success" disabled>Approve</button>
+            <button class="btn btn-danger" disabled>Reject</button>
+            <p class="text-danger mt-2">Please add loan security to proceed.</p>
+        </div>
+    {% endif %}
+                {% elif loan.status == 'rejected' %}
+                    <div id="rejected-message">
+                        <button class="btn btn-secondary" disabled>Rejected Loan</button>
+                    </div>
+                {% elif loan.status == 'approved'  or loan.status == 'closed' %}
+                    {% if schedule %}
+<a class="btn btn-success" href="{% url 'loan:view_schedule_for_one_loan' loan.loan_id %}">View Loan Schedules</a>
+{% endif %}
+                {% endif %}
+
+                <div id="approved-message" style="display: none;">
+                    <a class="btn btn-success" href="{% url 'loan:view_schedule_for_one_loan' loan.loan_id %}">View Loan Schedules</a>
+                </div>
+                
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+                                    </div>
+                                    
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+<!-- Approval Modal -->
+<div class="modal fade" id="approveModal" tabindex="-1" aria-labelledby="approveModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <form id="approve-form">
+      {% csrf_token %}
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="approveModalLabel">Approve Loan - Details</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="tenure" class="form-label">Tenure (months)</label>
+            <input type="number" name="tenure" id="tenure" class="form-control" value="10" min="1" max="100" required>
+          </div>
+          <div class="mb-3">
+            <label for="emi" class="form-label">EMI (Monthly Installment)</label>
+            <input type="number" step="0.01" name="emi" id="emi" class="form-control" required>
+            <small class="text-muted">Default = Amount / 10</small>
+          </div>
+          <div class="mb-3">
+            <label for="closure_date" class="form-label">Closure Date</label>
+            <input type="text"  name="closure_date" id="closure_date" class="form-control" readonly>
+            <!-- <small class="text-muted">This will be the last date of your EMI</small> -->
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-success">Confirm Approval</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+
+
+
+<!-- Rejection Confirmation Modal -->
+<div class="modal fade" id="statusModal" tabindex="-1" aria-labelledby="statusModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-danger text-white">
+        <h5 class="modal-title text-white" id="statusModalLabel">Confirm Rejection</h5>
+        <!-- <button type="button" class="btn-close text-white" data-bs-dismiss="modal" aria-label="Close"></button> -->
+      </div>
+      <div class="modal-body">
+        Are you sure you want to Reject this Loan?
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirmRejectBtn">Yes, Reject</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+
+
+<script>
+
+  document.getElementById("confirmRejectBtn").addEventListener("click", function () {
+    fetch("{% url 'loan:update_loan_status' loan.loan_id %}", {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'X-CSRFToken': '{{ csrf_token }}',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: new URLSearchParams({
+            action: 'rejected'
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // document.getElementById("loan-status").innerText = data.new_status;
+                              const statusElement = document.getElementById("loan-status");
+
+                            const status = (data.new_status || "").toString().trim();
+                            const capitalizedStatus = status.charAt(0).toUpperCase() + status.slice(1).toLowerCase();
+
+                            statusElement.innerText = capitalizedStatus;
+
+
+                            
+                            statusElement.style.display = 'inline-block'
+                            statusElement.style.backgroundColor = "#dc3545";
+                            statusElement.style.color = "#fff";
+                            statusElement.style.padding = '.35em .65em'
+                            statusElement.style.borderRadius='.25rem'
+                            statusElement.style.fontSize='.85em'
+                            statusElement.style.fontWeight='700'
+                            statusElement.style.lineHeight='1'
+                            statusElement.style.textAlign='center'
+
+                             // document.getElementById("loan-status").innerText = data.new_status;
+                            document.getElementById('pendingspan').style.display = 'none'
+                            document.getElementById('edit-btn').style.display = 'none'
+
+            // Hide Approve & Reject buttons
+            document.getElementById("action-buttons").style.display = 'none';
+
+            // Show the "Rejected Loan" button
+            // document.getElementById("rejected-message").style.display = 'block';
+
+            // Close the modal
+            var modal = bootstrap.Modal.getInstance(document.getElementById('statusModal'));
+            modal.hide();
+
+
+            showAlert("Loan rejected successfully!", "danger");
+        } else {
+            showAlert("Failed to reject loan.", "warning");
+        }
+    })
+    .catch(error => {
+        console.error("Error rejecting loan:", error);
+        showAlert("Something went wrong!", "danger");
+    });
+});
+
+ </script> 
+ <script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const alerts = document.querySelectorAll('.alert');
+    alerts.forEach(alert => {
+      setTimeout(() => {
+        const bsAlert = bootstrap.Alert.getOrCreateInstance(alert);
+        bsAlert.close();
+      }, 2000); // 2 seconds
+    });
+  });
+</script>
+
+<script>
+  document.getElementById("tenure").addEventListener("input", updateEMIAndClosureDate);
+  window.onload = updateEMIAndClosureDate;
+
+  function updateEMIAndClosureDate() {
+    const tenure = parseInt(document.getElementById("tenure").value) || 10;
+    const amount = parseFloat("{{ loan.amount|floatformat:2 }}");
+
+    // Calculate EMI
+    const emi = (amount / tenure).toFixed(2);
+    document.getElementById("emi").value = emi;
+
+    // // Calculate closure date
+    // const today = new Date();
+    // const closureDate = new Date(today.setMonth(today.getMonth() + tenure));
+
+    // // Format as "3-Apr-2026"
+    // const day = closureDate.getDate();
+    // const month = closureDate.toLocaleString('en-US', { month: 'short' });
+    // const year = closureDate.getFullYear();
+
+    // const formatted = `${day}-${month}-${year}`;
+    // document.getElementById("closure_date").value = formatted;
+
+    //new code 
+    // 1. Get the loan creation date (assumed format: '2024-06-26')
+const createdDateStr = document.getElementById("created_date").value; // e.g., <input id="created_date" value="2024-06-26">
+const createdDate = new Date(createdDateStr);
+
+// 2. Add tenure months
+const closureDate = new Date(createdDate);
+closureDate.setMonth(closureDate.getMonth() + tenure);
+
+// 3. Format to "June 26, 2025"
+const options = { year: 'numeric', month: 'long', day: 'numeric' };
+const formatted = closureDate.toLocaleDateString('en-US', options);
+
+// 4. Set the value
+document.getElementById("closure_date").value = formatted;
+
+
+  }
+</script>
+
+
+  <script>
+    document.getElementById("approve-form").addEventListener("submit", function (e) {
+        e.preventDefault(); // Prevent default form submission
+    
+        const tenure = document.getElementById("tenure").value;
+        const emi = document.getElementById("emi").value;
+    
+        fetch("{% url 'loan:update_loan_status' loan.loan_id %}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRFToken': '{{ csrf_token }}',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: new URLSearchParams({
+                action: 'approve',
+                tenure: tenure,
+                emi: emi
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            console.log("Response data:", data); // Debug
+            if (data.success) {
+                // Update loan status display
+                            const statusElement = document.getElementById("loan-status");
+
+                            const status = (data.new_status || "").toString().trim();
+                            const capitalizedStatus = status.charAt(0).toUpperCase() + status.slice(1).toLowerCase();
+
+                            statusElement.innerText = capitalizedStatus;
+
+
+                            
+                            statusElement.style.display = 'inline-block'
+                            statusElement.style.backgroundColor = "#198754";
+                            statusElement.style.color = "#fff";
+                            statusElement.style.padding = '.35em .65em'
+                            statusElement.style.borderRadius='.25rem'
+                            statusElement.style.fontSize='.85em'
+                            statusElement.style.fontWeight='700'
+                            statusElement.style.lineHeight='1'
+                            statusElement.style.textAlign='center'
+
+                             // document.getElementById("loan-status").innerText = data.new_status;
+                            document.getElementById('pendingspan').style.display = 'none'
+                            document.getElementById('edit-btn').style.display = 'none'
+
+                // Hide Approve & Reject buttons
+                document.getElementById("action-buttons").style.display = 'none';
+    
+                // Show approved loan message
+                document.getElementById("approved-message").style.display = 'block';
+    
+                // Close modal
+                var modal = bootstrap.Modal.getInstance(document.getElementById('approveModal'));
+                modal.hide();
+ 
+                 showAlert("Loan approved successfully!", "success");
+    } else {
+        showAlert("Failed to approve loan.", "warning");
+    }
+        })
+        .catch(error => {
+            console.error("Error in approval fetch:", error);
+            showAlert("Something went wrong!1", "danger");
+        });
+    });
+    </script>
+ <script>
+function showAlert(message, type = "success") {
+    const alertContainer = document.getElementById("custom-alert-container");
+    const alertId = "alert-" + Date.now();
+    
+    const alertHtml = `
+        <div id="${alertId}" class="alert alert-${type} alert-dismissible fade show" role="alert">
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>`;
+    
+    alertContainer.insertAdjacentHTML("beforeend", alertHtml);
+
+   // Auto-dismiss after 2 seconds with fade-out
+ // Wait 2s, then remove `.show` class to start fading out
+  setTimeout(() => {
+    const alertEl = document.getElementById(alertId);
+    if (alertEl) {
+      alertEl.classList.remove('show'); // triggers fade out
+
+      // Remove after fade transition (150ms for Bootstrap 5)
+      alertEl.addEventListener('transitionend', () => {
+        alertEl.remove();
+      });
+    }
+  }, 2000);
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<script>
+
+ const logoURL = "{% static 'images/logo/thanal.png' %}";
+    function printData() {
+    const printableContent = document.querySelector(".printable").innerHTML;
+    const currentDate = new Date().toLocaleDateString();
+
+    const win = window.open('', '', 'height=1000,width=900');
+    win.document.write(`
+        <html>
+        <head>
+            <title>Loan Details</title>
+            <style>
+                body {
+                    font-family: Arial, sans-serif;
+                    padding: 20px
+                }
+                .header {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    border-bottom: 1px solid #ccc;
+                    padding-bottom: 10px;
+                    margin-bottom: 20px;
+                }
+                
+                .logo img {
+                    max-height: 60px;
+                }
+                .print-date {
+                    font-size: 14px;
+                    color: #555;
+                }
+                .content {
+                    width: 100%;
+                }
+                    th, td {
+                text-align: left;
+                padding: 8px;
+                vertical-align: top;
+                }
+                @media print {
+                    .no-print {
+                        display: none !important;
+                    }
+                }
+                table, th, tr, td{
+                    border:1px solid #e0e5de;
+                    border-collapse: collapse;
+                }
+                th , tr{
+                   color:#5a5b5a;
+                   padding:8px;
+                }   
+                 table{
+                   width: 100%;
+                   }   
+            </style>
+        </head>
+        <body>
+            <div class="header">
+                <div class="logo">
+                    <img src="${logoURL}" alt="Thanal Logo" class="logo">
+                </div>
+                <div class="print-date">
+                    Printed on: ${currentDate}
+                </div>
+            </div>
+            <div class="content" style="margin-top: 20px;align: center;">
+                <h1 style="text-align: center;">Loan Details</h1>
+                ${printableContent}
+            </div>
+        </body>
+        </html>
+    `);
+
+    win.document.close();
+    win.print();
+}
+
+function downloadDetails() {
+    const logoURL = "{% static 'images/logo/thanal.png' %}";
+    const printableContent = document.querySelector(".printable").innerHTML;
+    const currentDate = new Date().toLocaleDateString();
+
+    const contentHTML = `
+        <style>
+             
+                    .no-print {
+                        display: none !important;
+                    }
+                
+        </style>
+        <div style="font-family: Arial, sans-serif; padding: 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #ccc; padding-bottom: 10px; margin-bottom: 20px;">
+                <img src="${logoURL}" alt="Thanal Logo" style="max-height: 60px;">
+                <div style="font-size: 14px; color: #555;">Printed on: ${currentDate}</div>
+            </div>
+            <h2 style="text-align: center;">Loan Details</h2>
+            ${printableContent}
+        </div>
+    `;
+
+    const tempDiv = document.createElement("div");
+    tempDiv.innerHTML = contentHTML;
+    document.body.appendChild(tempDiv);
+
+    html2pdf()
+        .from(tempDiv)
+        .set({
+            margin: 10,
+            filename: 'Loan_details.pdf',
+            html2canvas: { scale: 2 },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        })
+        .save()
+        .then(() => {
+            document.body.removeChild(tempDiv);
+        });
+} 
+</script>
+
+{% endblock %}
+  

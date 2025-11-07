@@ -1,0 +1,13 @@
+.dataTable-table td{
+    text-align: center;
+}
+.dataTable-table th{
+    text-align: center;
+}
+
+.dataTable-table th a::after {
+    content: none !important;
+}
+.dataTable-table th a::before {
+    content: none !important;
+}

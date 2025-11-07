@@ -1,0 +1,1084 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Add {{ scheme_name|title }} Account{% endblock %}
+
+{% block extra_css %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+  .toast-message {
+    transition: opacity 0.5s ease-in-out;
+  }
+</style>
+
+{% endblock %}
+{% block page_title %}Add {{ scheme_name|title }} Account{% endblock %}
+{% block back_button %} <a href="{% url 'bankaccounts:manage_scheme_accounts' scheme_name %}" class="btn btn-primary me-3" >←</a>{% endblock %}
+{% block content %}
+              
+{% if messages %}
+  <div id="toast-container" style="position: fixed; top: 20px; right: 20px; z-index: 9999;width: 75vw">
+    {% for message in messages %}
+      <div class="toast-message {{ message.tags }}" style="background-color: #df3b13; color: white; padding: 12px 20px; border-radius: 8px; margin-bottom: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+        {{ message }}
+      </div>
+    {% endfor %}
+    <button onclick="this.parentElement.style.display='none'" style="position: absolute; right: 15px; top: 10px; background: none; border: none; color: white; font-size: 20px; cursor: pointer;">&times;</button>
+  </div>
+{% endif %}
+              
+
+                <section id="multiple-column-form">
+                    <div class="row match-height">
+                        <div class="col-12">
+                            <div class="card">
+                              
+                                <div class="card-content">
+                                    <div class="card-body">
+                                        <form class="form" method="post" enctype="multipart/form-data" onsubmit="return validateAddThanalForm();">
+    {% csrf_token %}
+    <div class="row">
+        {% if scheme_name == 'suraksha' %}
+        <!-- Account Number of Thanal -->
+         <div class="col-md-6 col-12">
+            <div class="form-group">
+                <label>Thanal Account Number</label>
+                <input type="text" id="thanal_account_number" name="thanal_account_number" class="form-control" placeholder="Account Number">
+                <p class="text-danger" id="thanal_account_numberError"></p>
+            </div>
+        </div>
+        {% endif %}
+        <!-- scheme hidden -->
+         <div class="col-md-6 col-12 d-none">
+            <div class="form-group">
+                <label>Scheme</label>
+                <input type="text" id="scheme" name="scheme" class="form-control" value="{{scheme_name}}">
+            </div>
+        </div>
+        <!-- Account Number -->
+         <div class="col-md-6 col-12">
+            <div class="form-group">
+                <label> Account Number</label>
+                <input type="text" id="account_number" name="account_number" class="form-control" placeholder="Account Number">
+                <p class="text-danger" id="account_numberError"></p>
+            </div>
+        </div>
+        <!-- Full Name -->
+        <div class="col-md-6 col-12">
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" id="full_name" name="full_name" class="form-control" placeholder="Full Name" required {% if scheme_name == 'suraksha' %}readonly{% endif %}>
+                {% if scheme_name == 'thanal' %}
+                <p class="text-danger" id="fullNameError"></p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Name of Guardian -->
+        <div class="col-md-6 col-12">
+            <div class="form-group">
+                <label>Name of Guardian</label>
+                <input type="text" id="name_of_guardian" name="name_of_guardian" class="form-control" placeholder="Guardian Name" {% if scheme_name == 'suraksha' %}readonly{% endif %}>
+                <p class="text-danger" id="guardianNameError"></p>
+            </div>
+        </div>
+
+        <!-- Relationship with Guardian -->
+        <div class="col-md-6 col-12">
+            <div class="form-group">
+                <label>Relationship with Guardian</label>
+                <input type="text" id="guardian_relationship_with_applicant" name="guardian_relationship_with_applicant" class="form-control" placeholder="Relationship with Guardian" {% if scheme_name == 'suraksha' %}readonly{% endif %}>
+                <p class="text-danger" id="guardianRelationError"></p>
+            </div>
+        </div>
+
+        <!-- Date of Birth -->
+        <div class="col-md-6 col-12">
+            <div class="form-group">
+                <label>Date of Birth</label>
+                <input type="date" id="dob" name="dob" class="form-control" {% if scheme_name == 'suraksha' %}readonly{% endif %}>
+                <p class="text-danger" id="dobError"></p>
+            </div>
+        </div>
+
+        <!-- Email -->
+        <div class="col-md-6 col-12">
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="email" name="email" class="form-control" placeholder="Email ID" {% if scheme_name == 'suraksha' %}readonly{% endif %}>
+                <div id="emailSuggestions" class="list-group position-fixed" style="display:none; max-width: 300px;"></div>
+                <p class="text-danger" id="emailError"></p>
+            </div>
+        </div>
+
+        <!-- WhatsApp Number -->
+        <div class="col-md-6 col-12">
+            <div class="form-group">
+                <label>WhatsApp Number</label>
+                <input type="text" id="whatsapp_number" name="whatsapp_number" class="form-control" placeholder="Whatsapp Number" {% if scheme_name == 'suraksha' %}readonly{% endif %}>
+                <p class="text-danger" id="whatsappNumberError"></p>
+            </div>
+        </div>
+
+        <!-- Contact Number -->
+        <div class="col-md-6 col-12">
+            <div class="form-group">
+                <label>Contact Number</label>
+                <input type="text" id="contact_number" name="contact_number" class="form-control" placeholder="Contact Number" {% if scheme_name == 'suraksha' %}readonly{% endif %}>
+                <p class="text-danger" id="contact_numberError"></p>
+            </div>
+        </div>
+
+        <!-- Aadhar Number -->
+        <div class="col-md-6 col-12">
+            <div class="form-group">
+                <label>Aadhar Number</label>
+                <input type="text" id="aadhar_number" name="aadhar_number" class="form-control" placeholder="12-digit Aadhar Number" maxlength="12" {% if scheme_name == 'suraksha' %}readonly{% endif %}>
+                <p class="text-danger" id="aadharNumberError"></p>
+            </div>
+        </div>
+        {% if scheme_name == 'thanal' %}
+        <!-- Aadhar Document Upload -->
+        <div class="col-md-6 col-12">
+            <div class="form-group">
+                <label>Upload Aadhar Document</label>
+                <input type="file" id="aadhar_document" name="aadhar_document" class="form-control" accept=".jpg,.jpeg,.png,.pdf" {% if scheme_name == 'suraksha' %}readonly{% endif %}>
+                <p class="text-danger" id="aadharDocumentError"></p>
+            </div>
+        </div>
+
+        <!-- Photo Upload -->
+        <div class="col-md-6 col-12">
+            <div class="form-group">
+                <label>Upload Photo</label>
+                <input type="file" id="photo" name="photo" class="form-control" accept=".jpg,.jpeg,.png" {% if scheme_name == 'suraksha' %}readonly{% endif %}>
+                <p class="text-danger" id="photoError"></p>
+            </div>
+        </div>
+        {% endif %}
+        <!-- Photo Preview -->
+            <div class="col-md-6 col-12" id="photoPreviewContainer" style="display: none;">
+                <label>Photo Preview</label><br>
+                <img id="photoPreview" src="" alt="Photo" style="max-height: 150px; border: 1px solid #ccc; padding: 4px;">
+            </div>
+
+            <!-- Aadhar Document Preview -->
+            <div class="col-md-6 col-12" id="aadharPreviewContainer" style="display: none;">
+                <label>Aadhar Document</label><br>
+                <a id="aadharDocumentLink" href="#" target="_blank" class="btn btn-sm btn-outline-primary">View Aadhar Document</a>
+            </div>
+
+
+        <!-- Nominee Name -->
+        <div class="col-md-6 col-12">
+            <div class="form-group">
+                <label>Nominee Name</label>
+                <input type="text" id="nominee_name" name="nominee_name" class="form-control" placeholder="Nominee Name" {% if scheme_name == 'suraksha' %}readonly{% endif %}>
+                <p class="text-danger" id="nomineeNameError"></p>
+            </div>
+        </div>
+
+        <!-- Relationship with Nominee -->
+        <div class="col-md-6 col-12">
+            <div class="form-group">
+                <label>Relationship with Nominee</label>
+                <input type="text" id="relationship_with_applicant" name="relationship_with_applicant" class="form-control" placeholder="Relationship with Nominee" {% if scheme_name == 'suraksha' %}readonly{% endif %}>
+                <p class="text-danger" id="nomineeRelationError"></p>
+            </div>
+        </div>
+
+        <!-- Date of Account Opening -->
+        <div class="col-md-6 col-12">
+            <div class="form-group">
+                <label>Date of Account Opening</label>
+                <input type="date" id="date_of_account_opening" name="date_of_account_opening" class="form-control" max="{{ today }}">
+                <p class="text-danger" id="date_of_account_openingError"></p>
+            </div>
+        </div>
+
+
+        <!-- Address -->
+        <div class="col-md-12 col-12">
+            <div class="form-group">
+                <label>Address</label>
+                <textarea id="address" name="address" class="form-control" placeholder="Full Address" rows="3" {% if scheme_name == 'suraksha' %}readonly{% endif %} ></textarea>
+                <p class="text-danger" id="addressError"></p>
+            </div>
+        </div>
+
+        <!-- Submit & Reset Buttons -->
+        <div class="col-12 d-flex justify-content-end">
+            <button type="submit" class="btn btn-success me-1 mb-1">Submit</button>
+            <button type="reset" class="btn btn-light-secondary me-1 mb-1">Reset</button>
+        </div>
+    </div>
+</form>
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- modal -->
+<div class="modal fade" id="userCreatedModal" tabindex="-1" aria-labelledby="userCreatedModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content"  >
+            <div class="modal-header" id="printContent">
+                <h5 class="modal-title fw-bold" id="userCreatedModalLabel">
+                    <i class="bi bi-check-circle-fill text-success"></i> {{ scheme_name|title }} Account Created Successfully!
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+          <div class="modal-body printable" id="printdata">
+    <div class="table-responsive">
+        <table class="table table-borderless align-middle">
+            <tbody>
+                <tr>
+                    <th>Account Number</th>
+                    <td>{{ account_holder.account_number }}</td>
+                    <!-- Photo cell starts here -->
+                    <th rowspan="3" class="text-center align-middle">
+                        {% if account_holder.photo %}
+                            <img src="{{ account_holder.photo.url }}" alt="Photo" class="img-thumbnail" style="max-height: 100px;">
+                        {% else %}
+                            <p class="text-muted">Photo Not Uploaded</p>
+                        {% endif %}
+                    </th>
+                </tr>
+                <tr><th>Full Name</th><td>{{ account_holder.full_name|title }}</td></tr>
+                <tr><th>Scheme</th><td>{{ account_holder.get_scheme_display|title }}</td></tr>
+                <!-- Photo column ends above after 3 rows -->
+                <tr><th>WhatsApp Number</th><td colspan="2">{{ account_holder.mobile_number }}</td></tr><!--for Whatsapp Number-->
+                <tr><th>contact Number</th><td colspan="2">{{ account_holder.contact_number }}</td></tr>
+
+                <tr><th>Name of Guardian</th><td colspan="2">{{ account_holder.name_of_guardian|title }}</td></tr>
+                <tr><th>Guardian Relationship</th><td colspan="2">{{ account_holder.guardian_relationship_with_applicant|title }}</td></tr>
+
+                
+
+                <tr><th>Date of Birth</th><td colspan="2">{{ account_holder.date_of_birth }}</td></tr>
+                <tr><th>Email</th><td colspan="2">{{ account_holder.email|default:"Not Provided" }}</td></tr>
+                <tr><th>Aadhar Number</th><td colspan="2">{{ account_holder.aadhar_number }}</td></tr>
+                <tr><th>Name of Nominee</th><td colspan="2">{{ account_holder.name_of_nominee|title }}</td></tr>
+                <tr><th>Nominee Relationship</th><td colspan="2">{{ account_holder.nominee_relationship_with_applicant|title }}</td></tr>
+                <tr><th>Address</th><td colspan="2">{{ account_holder.address|title }}</td></tr>
+                <tr><th>Opening Balance</th><td colspan="2">₹{{ account_holder.balance }}</td></tr>
+                <!-- <tr><th>Loan Taken</th><td colspan="2">{{ account_holder.loan|yesno:"Yes,No" }}</td></tr> -->
+                <!-- <tr><th>Membership Fee Paid</th><td colspan="2">{{ account_holder.membership_fee_paid|yesno:"Yes,No" }}</td></tr> -->
+                <!-- <tr><th>Passbook Fee Paid</th><td colspan="2">{{ account_holder.passbook_fee_paid|yesno:"Yes,No" }}</td></tr> -->
+                <tr><th>Created At</th><td colspan="2">{{ account_holder.created_at|date:"F j, Y, g:i A" }}</td></tr>
+                
+            </tbody>
+        </table>
+    </div>
+</div>
+
+            <div class="modal-footer d-flex justify-content-between no-print">
+               
+                <div>
+                    <button class="btn btn-primary" onclick="printModal()">
+                        <i class="bi bi-printer"></i> Print
+                    </button>
+<button class="btn btn-warning" onclick="downloadDetails('{{ account_holder.account_number }}')">
+                        <i class="bi bi-download"></i> Download
+                    </button>
+                    <!-- <a href="https://wa.me/91{{ account_holder.mobile_number }}?text={{ whatsapp_message|urlencode }}" target="_blank" class="btn btn-success">
+                        <i class="bi bi-whatsapp"></i> Share
+                    </a> -->
+                    <button class="btn btn-success"
+    onclick="generateAndSendPDF('{{ account_holder.pk }}', '{{ account_holder.mobile_number }}','{{account_holder.account_number}}')">
+    <i class="bi bi-whatsapp"></i> Share PDF via WhatsApp
+</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- downloadDetails -->
+ <div class="modal-body downloadDetails d-none" id="printdata">
+    <div style="position: relative; display: inline-block; width: 90%;">
+        
+        <!-- ✅ PHOTO OUTSIDE TABLE BUT ALIGNED TO TOP RIGHT -->
+        <div style="position: absolute; top: 0; right: 63px; padding: 1px;">
+            {% if account_holder.photo %}
+                <img src="{{ account_holder.photo.url }}" alt="Photo"
+                     class="img-thumbnail"
+                     style="max-height: 100px; border:none">
+            {% else %}
+                <p class="text-muted">Photo Not Uploaded</p>
+            {% endif %}
+        </div>
+
+        <!-- ✅ YOUR TABLE GOES HERE -->
+        <div class="table-responsive">
+            <table class="table table-borderless align-middle" style="border-collapse: collapse; width:90%;">
+                <tbody>
+                    <tr><th style="border: 1px solid #e0e5de;">Account Number</th><td style="border: 1px solid #e0e5de;">{{ account_holder.account_number }}</td></tr>
+                    <tr><th style="border: 1px solid #e0e5de;">Full Name</th><td style="border: 1px solid #e0e5de;">{{ account_holder.full_name|title }}</td></tr>
+                    <tr><th style="border: 1px solid #e0e5de;">Scheme</th><td style="border: 1px solid #e0e5de;">{{ account_holder.get_scheme_display|title }}</td></tr>
+                     <tr><th style="border: 1px solid #e0e5de;">WhatsApp Number</th><td colspan="2" style="border: 1px solid #e0e5de;">{{ account_holder.mobile_number }}</td></tr>
+                <tr><th style="border: 1px solid #e0e5de;">Name of Guardian</th><td colspan="2" style="border: 1px solid #e0e5de;">{{ account_holder.name_of_guardian|title }}</td></tr>
+                <tr><th style="border: 1px solid #e0e5de;">Guardian Relationship</th><td colspan="2" style="border: 1px solid #e0e5de;">{{ account_holder.guardian_relationship_with_applicant|title }}</td></tr>
+                <tr><th style="border: 1px solid #e0e5de;">Date of Birth</th><td colspan="2" style="border: 1px solid #e0e5de;">{{ account_holder.date_of_birth }}</td></tr>
+                <tr><th style="border: 1px solid #e0e5de;">Email</th><td colspan="2" style="border: 1px solid #e0e5de;">{{ account_holder.email|default:"Not Provided" }}</td></tr>
+                <tr><th style="border: 1px solid #e0e5de;">Aadhar Number</th><td colspan="2" style="border: 1px solid #e0e5de;">{{ account_holder.aadhar_number }}</td></tr>
+                <tr><th style="border: 1px solid #e0e5de;">Name of Nominee</th><td colspan="2" style="border: 1px solid #e0e5de;">{{ account_holder.name_of_nominee|title }}</td></tr>
+                <tr><th style="border: 1px solid #e0e5de;">Nominee Relationship</th><td colspan="2" style="border: 1px solid #e0e5de;">{{ account_holder.nominee_relationship_with_applicant|title }}</td></tr>
+                <tr><th style="border: 1px solid #e0e5de;">Address</th><td colspan="2" style="border: 1px solid #e0e5de;">{{ account_holder.address|title }}</td></tr>
+                <tr><th style="border: 1px solid #e0e5de;">Opening Balance</th><td colspan="2" style="border: 1px solid #e0e5de;">₹{{ account_holder.balance }}</td></tr>
+                <tr><th style="border: 1px solid #e0e5de;">Created At</th><td colspan="2" style="border: 1px solid #e0e5de;">{{ account_holder.created_at|date:"F j, Y, g:i A" }}</td></tr>
+            </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+{% endblock %}
+{% block extra_js %}
+{% if account_holder %}
+<script>
+    window.addEventListener('load', () => {
+        const myModal = new bootstrap.Modal(document.getElementById('userCreatedModal'));
+        myModal.show();
+    });
+</script>
+{% endif %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<!-- get thanal account data -->
+<script>
+document.getElementById('thanal_account_number').addEventListener('input', function () {
+    const accountNumber = this.value.trim();
+    const errorElement = document.getElementById('thanal_account_numberError');
+    errorElement.textContent = '';
+   
+    // Clear previews
+    document.getElementById('aadharPreviewContainer')?.style?.setProperty('display', 'none');
+    document.getElementById('photoPreviewContainer')?.style?.setProperty('display', 'none');
+
+    // Function to clear populated fields
+    function clearPopulatedData() {
+        const fieldsToClear = [
+            'full_name',
+            'name_of_guardian',
+            'guardian_relationship_with_applicant',
+            'dob',
+            'email',
+            'whatsapp_number',
+            'contact_number',
+            'aadhar_number',
+            'nominee_name',
+            'relationship_with_applicant',
+            'address'
+        ];
+        fieldsToClear.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.value = '';
+        });
+
+        document.getElementById('aadharDocumentLink').href = '#';
+        document.getElementById('photoPreview').src = '';
+
+        // Also disable submit button if required
+        document.querySelector('button[type="submit"]').disabled = true;
+    }
+
+    // If empty, clear everything and return
+    if (accountNumber === '') {
+        clearPopulatedData();
+        return;
+    }
+
+    if (!(accountNumber.startsWith("TD") || accountNumber.startsWith("SD"))) {
+        errorElement.textContent = "Account number must start with TD or SD.";
+        clearPopulatedData();
+        return;
+    }
+
+    fetch(`/bankaccounts/get-thanal-account-data/?account_number=${accountNumber}`)
+        .then(res => res.json())
+        .then(data => {
+            if (data.status === 'error') {
+                errorElement.textContent = data.message;
+                clearPopulatedData();
+                return;
+            }
+
+            const info = data.data;
+            document.getElementById('full_name').value = info.full_name || '';
+            document.getElementById('name_of_guardian').value = info.name_of_guardian || '';
+            document.getElementById('guardian_relationship_with_applicant').value = info.guardian_relationship_with_applicant || '';
+            document.getElementById('dob').value = info.dob || '';
+            document.getElementById('email').value = info.email || '';
+            document.getElementById('whatsapp_number').value = info.whatsapp_number || '';
+            document.getElementById('contact_number').value = info.contact_number || '';
+            document.getElementById('aadhar_number').value = info.aadhar_number || '';
+            document.getElementById('nominee_name').value = info.nominee_name || '';
+            document.getElementById('relationship_with_applicant').value = info.relationship_with_applicant || '';
+            document.getElementById('address').value = info.address || '';
+
+            if (info.aadhar_document_url) {
+                const aadharLink = document.getElementById('aadharDocumentLink');
+                aadharLink.href = info.aadhar_document_url;
+                document.getElementById('aadharPreviewContainer').style.display = 'block';
+            }
+
+            if (info.photo_url) {
+                const photoImg = document.getElementById('photoPreview');
+                photoImg.src = info.photo_url;
+                document.getElementById('photoPreviewContainer').style.display = 'block';
+            }
+
+            document.querySelector('button[type="submit"]').disabled = false;
+        })
+        .catch(err => {
+            console.error('Fetch error:', err);
+            clearPopulatedData();
+            errorElement.textContent = 'Failed to fetch account data.';
+        });
+});
+
+</script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const toastContainer = document.getElementById('toast-container');
+    if (toastContainer) {
+      setTimeout(function () {
+        toastContainer.style.display = 'none';
+      }, 5000); // 5000ms = 5 seconds
+    }
+  });
+</script>
+
+<script>
+// Function to validate Account Number
+async function validateAccountNumber() {
+    const accInput = document.getElementById('account_number');
+    const accError = document.getElementById('account_numberError');
+    const accValue = accInput.value.trim();
+    const scheme = document.getElementById('scheme').value.toLowerCase();
+    accError.textContent = ''; // Clear previous error
+
+    const regex = /^[A-Z0-9]+$/; // Only capital letters and digits
+    if (accValue === '') {
+        return true;
+    }
+    // Prefix validation based on scheme
+    if (scheme === 'suraksha' && !accValue.startsWith('SD')) {
+        accError.textContent = 'Account Number must start with "SD" for Suraksha scheme.';
+        return false;
+    }
+    if (scheme === 'thanal' && !accValue.startsWith('TD')) {
+        accError.textContent = 'Account Number must start with "TD" for Thanal scheme.';
+        return false;
+    }
+    if (!regex.test(accValue)) {
+        accError.textContent = 'Only letters and numbers are allowed.';
+        return false;
+    }
+
+    if (accValue.length > 7) {
+        accError.textContent = 'Account Number should not exceed 7 characters.';
+        return false;
+    }
+
+    // Real-time DB check via fetch
+    try {
+        const response = await fetch(`/bankaccounts/check-account-number-for-add/?account_number=${encodeURIComponent(accValue)}`);
+        const data = await response.json();
+        if (data.exists) {
+            accError.textContent = 'This account number already exists.';
+            return false;
+        }
+    } catch (error) {
+        accError.textContent = 'Error checking account number. Try again.';
+        return false;
+    }
+
+    return true;
+}
+
+// Generic function to validate fields that should only contain characters and spaces (if not empty)
+function validateTextAndSpaceOnly(inputId, errorId, fieldName) {
+    const inputElement = document.getElementById(inputId);
+    const errorElement = document.getElementById(errorId);
+    const value = inputElement.value.trim();
+
+    errorElement.textContent = ''; // Clear previous error
+
+    if (value === '') {
+        // Not mandatory, so no error if empty
+        return true;
+    } else if (!/^[a-zA-Z\s]+$/.test(value)) {
+        errorElement.textContent = `${fieldName} can only contain characters and spaces.`;
+        return false;
+    }
+    return true;
+}
+
+function validateTextSpaceAndSlashOnly(inputId, errorId, fieldName) {
+    const inputElement = document.getElementById(inputId);
+    const errorElement = document.getElementById(errorId);
+    const value = inputElement.value.trim();
+
+    errorElement.textContent = ''; // Clear previous error
+
+    if (value === '') {
+        // Not mandatory, so no error if empty
+        return true;
+    } else if (!/^[a-zA-Z\s/]+$/.test(value)) {
+        errorElement.textContent = `${fieldName} can only contain letters, spaces, and '/'.`;
+        return false;
+    }
+    return true;
+}
+
+
+// Function to validate Date of Birth (must be 18+)
+function validateDOB() {
+    const dobInput = document.getElementById('dob');
+    const dobError = document.getElementById('dobError');
+    const dobValue = dobInput.value;
+
+    dobError.textContent = ''; // Clear previous error
+
+    if (!dobValue) {
+        return true;
+    }
+
+    const dob = new Date(dobValue);
+    const today = new Date();
+
+    const ageDiff = today.getFullYear() - dob.getFullYear();
+    const monthDiff = today.getMonth() - dob.getMonth();
+    const dayDiff = today.getDate() - dob.getDate();
+
+    let is18OrOlder = ageDiff > 18 ||
+                     (ageDiff === 18 && (monthDiff > 0 || (monthDiff === 0 && dayDiff >= 0)));
+
+    if (!is18OrOlder) {
+        dobError.textContent = 'You must be at least 18 years old.';
+        return false;
+    }
+
+    return true;
+}
+
+
+// Function to validate Full Name (mandatory, characters and spaces only)
+function validateFullName() {
+    const fullNameInput = document.getElementById('full_name');
+    const fullNameError = document.getElementById('fullNameError');
+    const fullName = fullNameInput.value.trim();
+
+    fullNameError.textContent = ''; // Clear previous error
+
+    if (fullName === '') {
+        fullNameError.textContent = 'Full Name is mandatory.';
+        return false;
+    } else if (!/^[a-zA-Z\s]+$/.test(fullName)) {
+        fullNameError.textContent = 'Full Name can only contain characters and spaces.';
+        return false;
+    }
+    return true;
+}
+
+// Function to validate Address (mandatory)
+function validateAddress() {
+    const addressInput = document.getElementById('address');
+    const addressError = document.getElementById('addressError');
+    const address = addressInput.value.trim();
+
+    addressError.textContent = ''; // Clear previous error
+
+    if (address === '') {
+        addressError.textContent = 'Address is mandatory.';
+        return false;
+    }
+    return true;
+}
+
+// Specific validation functions for new fields (using the generic function)
+function validateGuardianName() {
+    return validateTextSpaceAndSlashOnly('name_of_guardian', 'guardianNameError', 'Name of Guardian');
+}
+
+function validateGuardianRelationship() {
+    return validateTextAndSpaceOnly('guardian_relationship_with_applicant', 'guardianRelationError', 'Relationship with Guardian');
+}
+
+function validateNomineeName() {
+    return validateTextSpaceAndSlashOnly('nominee_name', 'nomineeNameError', 'Nominee Name');
+}
+
+function validateNomineeRelationship() {
+    return validateTextAndSpaceOnly('relationship_with_applicant', 'nomineeRelationError', 'Relationship with Nominee');
+}
+
+// WhatsApp Number (only numbers, 10 digits, starts with 6,7,8,9, if entered)
+function validateWhatsAppNumber() {
+    const whatsappInput = document.getElementById('whatsapp_number');
+    const whatsappError = document.getElementById('whatsappNumberError');
+    const whatsappNumber = whatsappInput.value.trim();
+
+    whatsappError.textContent = ''; // Clear previous error
+
+    if (whatsappNumber === '') {
+        return true; // Not mandatory
+    } else if (!/^[6-9]\d{9}$/.test(whatsappNumber)) {
+        whatsappError.textContent = 'Please enter a valid 10-digit Indian WhatsApp Number.';
+        return false;
+    }
+    return true;
+}
+
+// Contact Number (only numbers, 10 digits, starts with 6,7,8,9, if entered)
+function validateContactNumber() {
+    const contactInput = document.getElementById('contact_number');
+    const contactError = document.getElementById('contact_numberError');
+    const contactNumber = contactInput.value.trim();
+
+    contactError.textContent = ''; // Clear previous error
+
+    if (contactNumber === '') {
+        return true; // Not mandatory
+    } else if (!/^[6-9]\d{9}$/.test(contactNumber)) {
+        contactError.textContent = 'Please enter a valid 10-digit Indian Contact Number.';
+        return false;
+    }
+    return true;
+}
+
+// Aadhar Number (only numbers, exactly 12 digits, if entered)
+function validateAadharNumber() {
+    const aadharInput = document.getElementById('aadhar_number');
+    const aadharError = document.getElementById('aadharNumberError');
+    const aadharNumber = aadharInput.value.trim();
+
+    aadharError.textContent = ''; // Clear previous error
+
+    if (aadharNumber === '') {
+        return true; // Not mandatory
+    } else if (!/^\d{12}$/.test(aadharNumber)) {
+        aadharError.textContent = 'Aadhar Number must be exactly 12 digits and contain only numbers.';
+        return false;
+    }
+    return true;
+}
+
+
+// Email Validation (standard format, if entered)
+function validateEmail() {
+    const emailInput = document.getElementById('email');
+    const emailError = document.getElementById('emailError');
+    const email = emailInput.value.trim();
+
+    emailError.textContent = ''; // Clear previous error
+
+    // Regex for basic email format validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (email === '') {
+        return true; // Not mandatory
+    } else if (!emailRegex.test(email)) {
+        emailError.textContent = 'Please enter a valid email address (e.g., example@domain.com).';
+        return false;
+    }
+    return true;
+}
+// Master validation function called on form submission
+
+function validateAddThanalForm() {
+    let isValid = true;
+
+    // Run all validations and update isValid
+    isValid = validateAccountNumber() && isValid; // Validate Account Number
+    isValid = validateFullName() && isValid;
+    isValid = validateAddress() && isValid;
+    isValid = validateGuardianName() && isValid; // New
+    isValid = validateGuardianRelationship() && isValid; // New
+    isValid = validateNomineeName() && isValid; // New
+    isValid = validateNomineeRelationship() && isValid; // New
+    isValid = validateWhatsAppNumber() && isValid; // New
+    isValid = validateContactNumber() && isValid; // New
+    isValid = validateAadharNumber() && isValid; // New
+    isValid = validateEmail() && isValid; // New
+    isValid = validateDOB() && isValid; // Date of Birth validation
+    return isValid;
+}
+
+// Add event listeners for real-time validation
+document.addEventListener('DOMContentLoaded', function() {
+    // Existing fields
+    const accountNumberInput = document.getElementById('account_number');
+    const fullNameInput = document.getElementById('full_name');
+    const addressInput = document.getElementById('address');
+
+    // New fields
+    const guardianNameInput = document.getElementById('name_of_guardian');
+    const guardianRelationshipInput = document.getElementById('guardian_relationship_with_applicant');
+    const nomineeNameInput = document.getElementById('nominee_name');
+    const nomineeRelationshipInput = document.getElementById('relationship_with_applicant');
+    const whatsappInput = document.getElementById('whatsapp_number');
+    const contactInput = document.getElementById('contact_number');
+    const aadharInput = document.getElementById('aadhar_number');
+    const emailInput = document.getElementById('email');
+    const dobInput = document.getElementById('dob');
+
+
+
+    // Event listeners for existing fields
+   accountNumberInput.addEventListener('input', () => {
+    validateAccountNumber();
+});
+
+accountNumberInput.addEventListener('blur', () => {
+    validateAccountNumber();
+});
+
+    fullNameInput.addEventListener('input', validateFullName);
+    fullNameInput.addEventListener('blur', validateFullName);
+    addressInput.addEventListener('input', validateAddress);
+    addressInput.addEventListener('blur', validateAddress);
+
+    // Event listeners for new fields
+    guardianNameInput.addEventListener('input', validateGuardianName);
+    guardianNameInput.addEventListener('blur', validateGuardianName);
+
+    guardianRelationshipInput.addEventListener('input', validateGuardianRelationship);
+    guardianRelationshipInput.addEventListener('blur', validateGuardianRelationship);
+
+    nomineeNameInput.addEventListener('input', validateNomineeName);
+    nomineeNameInput.addEventListener('blur', validateNomineeName);
+
+    nomineeRelationshipInput.addEventListener('input', validateNomineeRelationship);
+    nomineeRelationshipInput.addEventListener('blur', validateNomineeRelationship);
+
+    whatsappInput.addEventListener('input', validateWhatsAppNumber);
+    whatsappInput.addEventListener('blur', validateWhatsAppNumber);
+
+    contactInput.addEventListener('input', validateContactNumber);
+    contactInput.addEventListener('blur', validateContactNumber);
+
+    aadharInput.addEventListener('input', validateAadharNumber);
+    aadharInput.addEventListener('blur', validateAadharNumber);
+
+    // Attach listeners for Email field
+    emailInput.addEventListener('input', validateEmail);
+    emailInput.addEventListener('blur', validateEmail);
+
+    // Attach listener for Date of Birth
+    dobInput.addEventListener('input', validateDOB);
+    dobInput.addEventListener('blur', validateDOB);
+
+});
+
+</script>
+
+
+<script>
+//adhar
+// document.getElementById('aadhar_number').addEventListener('input', function () {
+//     let input = this.value;
+//     // Remove non-digits
+//     input = input.replace(/\D/g, '');
+//     this.value = input.slice(0, 12);
+
+//     const errorField = document.getElementById('aadharNumberError');
+//     errorField.textContent = '';
+
+//     // Proceed only if 12 digits entered
+//     if (input.length === 12) {
+//         // AJAX check to server for duplicate
+//         fetch(`/bankaccounts/check-aadhar/?number=${input}`)
+//             .then(response => response.json())
+//             .then(data => {
+//                 if (data.exists) {
+//                     errorField.textContent = "Aadhar number already exists.";
+//                     this.setAttribute("data-valid", "false");
+//                 } else {
+//                     errorField.textContent = "";
+//                     this.setAttribute("data-valid", "true");
+//                 }
+//             })
+//             .catch(err => {
+//                 console.error(err);
+//                 errorField.textContent = "Error checking Aadhar number.";
+//                 this.setAttribute("data-valid", "false");
+//             });
+//     } else {
+//         this.setAttribute("data-valid", "false");
+//     }
+// });
+
+// Prevent form submission if Aadhar is invalid
+// document.querySelector('form').addEventListener('submit', function (e) {
+//     const aadharInput = document.getElementById('aadhar_number');
+//     const isValid = aadharInput.getAttribute("data-valid");
+
+//     if (isValid !== "true") {
+//         e.preventDefault();
+//         document.getElementById('aadharNumberError').textContent = "Please enter a valid and unique 12-digit Aadhar number.";
+//     }
+// });
+
+
+
+
+
+    //block 100 more text
+//     document.querySelectorAll('input[type="text"], textarea').forEach(el => {
+//   el.setAttribute('maxlength', 100);
+// });
+
+    //block mob >10
+// document.getElementById("whatsapp_number").addEventListener("input", function () {
+//     this.value = this.value.replace(/\D/g, '').slice(0, 10); // Allow only digits, max 10
+// });
+
+//block year >4
+//    document.getElementById('dob').addEventListener('input', function () {
+//     let parts = this.value.split('-');
+//     if (parts[0] && parts[0].length > 4) {
+//       parts[0] = parts[0].slice(0, 4); // Keep only first 4 digits of year
+//       this.value = parts.join('-');    // Re-assign trimmed value
+//     }
+//   });
+   const logoURL = "{% static 'images/logo/thanal.png' %}";
+    function printModal() {
+    const printableContent = document.querySelector(".downloadDetails").innerHTML;
+    const currentDate = new Date().toLocaleDateString();
+
+    const win = window.open('', '', 'height=1000,width=900');
+    win.document.write(`
+        <html>
+        <head>
+             <style>
+                body {
+                    font-family: Arial, sans-serif;
+                    padding: 20px
+                }
+                .header {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    border-bottom: 1px solid #ccc;
+                    padding-bottom: 10px;
+                    margin-bottom: 20px;
+                }
+                
+                .logo img {
+                    max-height: 60px;
+                }
+                .print-date {
+                    font-size: 14px;
+                    color: #555;
+                }
+                .content {
+                    width: 100%;
+                }
+                    th, td {
+                text-align: left;
+                padding: 8px;
+                vertical-align: top;
+                }
+                @media print {
+                    .no-print {
+                        display: none !important;
+                    }
+                }
+                table, th, tr, td{
+                    border:1px solid #e0e5de;
+                    border-collapse: collapse;
+                }
+                th , tr{
+                   color:#5a5b5a;
+                   padding:8px;
+                }   
+                 table{
+                   width: 100%;
+                   }   
+            </style>
+        </head>
+        <body>
+            <div class="header">
+                <div class="logo">
+                    <img src="${logoURL}" alt="Thanal Logo" class="logo" width="50px">
+                </div>
+                <div class="print-date">
+                    Printed on: ${currentDate}
+                </div>
+            </div>
+            <div class="content" style="margin-top: 20px;align: center;">
+                <h2 style="text-align: center;">Account Details</h2>
+                ${printableContent}
+            </div>
+        </body>
+        </html>
+    `);
+
+    win.document.close();
+    win.print();
+}
+
+    
+function downloadDetails(accountNumber) {
+    const logoURL = "{% static 'images/logo/thanal.png' %}";
+    const printableContent = document.querySelector(".downloadDetails").innerHTML;
+    const currentDate = new Date().toLocaleDateString();
+ 
+    const contentHTML = `
+        <style>
+            body{
+            padding:20px;}
+         table, th, tr, td{
+                    border:1px solid #e0e5de;
+                    border-collapse: collapse;
+                }
+                th , tr{
+                   color:#5a5b5a;
+                   padding:8px;
+                }   
+                 table{
+                   width: 100%;
+                   }   
+        </style>
+        <div style="font-family: Arial, sans-serif; padding: 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #ccc; padding-bottom: 10px; margin-bottom: 20px;">
+                <img src="${logoURL}" alt="Thanal Logo" style="max-height: 60px;">
+                <div style="font-size: 14px; color: #555;">Printed on: ${currentDate}</div>
+            </div>
+            <h2 style="text-align: center;">Account Details</h2>
+            ${printableContent}
+        </div>
+    `;
+
+    const tempDiv = document.createElement("div");
+    tempDiv.innerHTML = contentHTML;
+    document.body.appendChild(tempDiv);
+
+    html2pdf()
+        .from(tempDiv)
+        .set({
+            margin: 10,
+            filename: `${accountNumber}_Details.pdf`,
+            html2canvas: { scale: 2 },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        })
+        .save()
+        .then(() => {
+            document.body.removeChild(tempDiv);
+        });
+}
+    </script>
+
+
+
+<!-- wappshare -->
+ <script>
+function generateAndSendPDF(accountId, mobileNumber,accoundNumber) {
+    console.log(accoundNumber)
+    const element = document.getElementById('printContent');
+    const elem = document.getElementById('printdata')
+    const heading = document.getElementById('printContent');
+    const content = document.getElementById('printdata');
+
+    // Create a temporary wrapper div
+    const wrapper = document.createElement('div');
+
+    // Clone both heading and content
+    const headingClone = heading.cloneNode(true);
+    const contentClone = content.cloneNode(true);
+
+    // Append to wrapper
+    wrapper.appendChild(headingClone);
+    wrapper.appendChild(contentClone);
+
+    // Optional: hide no-print elements inside wrapper
+    wrapper.querySelectorAll('.no-print').forEach(el => {
+        el.style.display = 'none';
+    });
+
+    const opt = {
+        margin:       0.5,
+        filename:     `${accoundNumber}.pdf`,
+        image:        { type: 'jpeg', quality: 0.98 },
+        html2canvas:  { scale: 2 },
+        jsPDF:        { unit: 'in', format: 'a4', orientation: 'portrait' }
+    };
+
+    html2pdf().from(wrapper).set(opt).outputPdf('blob').then(function(pdfBlob) {
+        // Show no-print elements again after rendering
+        const formData = new FormData();
+        formData.append('pdf', pdfBlob, `${accoundNumber}.pdf`);
+        formData.append('account_id', accountId);
+
+        fetch('/bankaccounts/upload-account-pdf/', {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-CSRFToken': getCookie('csrftoken')  // helper below
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const waLink = `https://wa.me/${mobileNumber}?text=${encodeURIComponent(
+  `Dear Customer,
+
+Your account has been created successfully. 
+Please find your account details in the PDF attached below:
+
+${data.pdf_url}
+
+Thank you for choosing us.`
+)}`;
+
+  
+                // const waLink = `https://wa.me/${mobileNumber}?text=Your Account Created Sucessfully Please find your accound details here   PDF: ${data.pdf_url}`;
+                window.open(waLink, '_blank');
+            } else {
+                alert('Failed to upload PDF');
+            }
+        });
+    });
+}
+
+// Helper to get CSRF token
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        for (let cookie of document.cookie.split(';')) {
+            const trimmed = cookie.trim();
+            if (trimmed.startsWith(name + '=')) {
+                cookieValue = decodeURIComponent(trimmed.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+</script>
+
+{% endblock %}
+
+<!-- ^[a-zA-Z0-9]                # Start with a letter or digit
+(?!.*\.\.)                 # No consecutive dots allowed
+[a-zA-Z0-9._]*             # Allow letters, digits, dots, underscores
+[a-zA-Z0-9]                # End local part with letter or digit
+@                          # Must have @ symbol
+[a-zA-Z0-9.-]+             # Domain name
+\.[a-zA-Z]{2,}$            # Top-level domain like .com, .in (min 2 characters) -->
+
+
+<!-- wappshare -->
+ 

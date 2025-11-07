@@ -1,0 +1,417 @@
+{% extends "base.html" %}
+{% load static %}
+{% load custom_filters %}
+{% load humanize %}
+
+{% block title %}Salary{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'vendors/simple-datatables/style.css' %} ">
+    <link rel="stylesheet" href="{% static 'css/custom/custom_table.css' %}">
+
+<style>
+    .circle-frequency {
+        width: 50px;
+        height: 50px;
+        border-radius: 60%;
+        background-color: #198754; /* you can customize this */
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 15px;
+    }
+</style>
+{% endblock %}
+{% block page_title %}Salary Suspense Account Details{% endblock %}
+{% block back_button %}{% endblock %}
+{% block button %}<!-- Filter Button -->
+<button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#filterModal">
+    <i class="bi bi-funnel-fill"></i> Filter
+</button>
+{% endblock %}
+{% block content %}
+{% if messages %}
+  {% for message in messages %}
+    <div id="alertMessage" class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+      {{ message }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+  {% endfor %}
+{% endif %}
+
+
+
+    <div class="page-content mt-0">
+        <!-- <section class="row">
+            <div class="col-12 col-lg-9">
+                <div class="row">
+                   
+                    <div class="col-3 col-lg-3 col-md-3">
+                        <div class="card">
+                            <div class="card-body px-3 py-4-5">
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="stats-icon green"> 
+                                            <i class="iconly-boldUpload"></i>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-8">
+                                        <h6 class="text-muted font-semibold">Suspense A/C Balance</h6>
+                                        <h6 class="font-extrabold mb-0">₹{{ salary_balance.total_amount|floatformat:2|intcomma }}</h6>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-3 col-lg-3 col-md-3">
+                        <div class="card">
+                            <div class="card-body px-3 py-4-5">
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="stats-icon purple">
+                                            <i class="iconly-boldSwap"></i>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-8">
+                                        <h6 class="text-muted font-semibold">Bank <br> Balance</h6>
+                                        <h6 class="font-extrabold mb-0">₹{{ bank_balance.current_balance|floatformat:2|intcomma }}</h6>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+               
+          <div class="col-5 col-lg-5 col-md-5">
+            <div class="card">
+                <div class="card-content">
+                    <div class="card-body">
+                        <form class="form" method="post" onsubmit="return validateTransferForm();" action="{% url 'userapp:transfer_to_suspense' %}">
+                            {% csrf_token %}
+                            <div class="row">
+                                <div class="col-md-6 col-6">
+                                    <div class="form-group">
+                                        <label for="transfer-amount">Transfer Amount</label>
+                                        <input type="number" step="0.01" id="transfer-amount" class="form-control"
+                                            placeholder="Enter Amount" name="amount" max="1000000" required>
+                                        <p class="text-danger" id="amountError"></p>
+                                    </div>
+                                </div>
+
+                                <div class="col-6 d-flex justify-content-end">
+                                    <button type="submit" class="btn btn-success me-1 mb-1 pt-0 pb-0">Transfer</button>
+                                    <button type="reset" class="btn btn-light-secondary me-1 mb-1">Reset</button>
+                                </div>
+                            </div>
+                        </form>
+
+                       
+                    </div>
+                </div>
+            </div>
+        </div>
+         </div>
+              
+            </div>
+        </section> -->
+        <section class="row">
+          <section class="row">
+    <div class="col-12 col-lg-9">
+        <div class="row">
+            <!-- Suspense A/C Balance Card -->
+            <div class="col-5 col-lg-5 col-md-5">
+                <div class="card">
+                    <div class="card-body px-3 py-4-5">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="stats-icon green">
+                                    <i class="iconly-boldUpload"></i>
+                                </div>
+                            </div>
+                            <div class="col-md-8">
+                                <h6 class="text-muted font-semibold">Suspense A/C Balance</h6>
+                                <h6 class="font-extrabold mb-0">₹{{ salary_balance.total_amount|floatformat:2|intcomma }}</h6>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bank Balance Card -->
+            <div class="col-5 col-lg-5 col-md-5">
+                <div class="card">
+                    <div class="card-body px-3 py-4-5">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="stats-icon purple">
+                                    <i class="iconly-boldSwap"></i>
+                                </div>
+                            </div>
+                            <div class="col-md-8">
+                                <h6 class="text-muted font-semibold">Bank Balance</h6>
+                                <h6 class="font-extrabold mb-0">₹{{ bank_balance.current_balance|floatformat:2|intcomma }}</h6>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Transfer Button to Open Modal -->
+           <div class="col-12 col-lg-2 col-md-2">
+                <div class="card d-flex align-items-center justify-content-center">
+                    <div class="card-body text-center">
+                        <button type="button" class="btn btn-primary mt-3 mb-2" data-bs-toggle="modal" data-bs-target="#transferModal">
+                            Transfer
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Modal -->
+<div class="modal fade" id="transferModal" tabindex="-1" aria-labelledby="transferModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered"> <!-- Centered vertically -->
+        <div class="modal-content">
+            <form method="post" onsubmit="return validateTransferForm();" action="{% url 'userapp:transfer_to_suspense' %}">
+                {% csrf_token %}
+                <div class="modal-header">
+                    <h5 class="modal-title" id="transferModalLabel">Transfer to Suspense A/C</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="transfer-amount">Transfer Amount</label>
+                        <input type="number" step="0.01" id="transfer-amount" class="form-control"
+                            placeholder="Enter Amount" name="amount" max="1000000" required>
+                        <p class="text-danger" id="amountError"></p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="reset" class="btn btn-secondary">Reset</button>
+                    <button type="submit" class="btn btn-success">Transfer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+        </section>
+    </div>
+    
+    <!-- table -->
+       <section class="section" style="min-height: 75vh;">
+            <div class="card">
+           
+                <div class="card-body">
+<form method="get" id="perPageForm" class="d-flex flex-wrap w-100">
+  <!-- Per page select -->
+  <div class="d-flex align-items-left me-3">
+    <label for="perPageSelect" class="me-2 mb-0"></label>
+    <select name="per_page" id="perPageSelect" class="form-select form-select-sm w-auto" onchange="this.form.submit();">
+      <option value="5" {% if request.GET.per_page == "5" %}selected{% endif %}>5</option>
+      <option value="10" {% if request.GET.per_page == "10" %}selected{% endif %}>10</option>
+      <option value="25" {% if request.GET.per_page == "25" or not request.GET.per_page %}selected{% endif %}>25</option>
+      <option value="50" {% if request.GET.per_page == "50" %}selected{% endif %}>50</option>
+    </select>
+    <span class="ms-2">Entries per page</span>
+  </div>
+
+  <!-- Search input -->
+<div class="ms-auto" style="width: 270px;">
+  <div class="input-group input-group-sm">
+    <input type="text" name="search" value="{{ request.GET.search }}" class="form-control" placeholder="Search anything..." />
+
+    {% if request.GET.search %}
+      <a href="{% url 'transactions:cash_status' %}?start_date={{ start_date }}&end_date={{ end_date }}" class="btn btn-outline-secondary" title="Clear search">
+        ✖
+      </a>
+    {% endif %}
+  </div>
+</div>
+
+</form>
+
+                 
+
+                
+                     <table class="table table-striped" id="table1">
+    <thead>
+        <tr>
+            <th>No</th>
+            <th>Date</th>
+            <th>Type</th>
+            <th>Amount</th>
+            <th>Reference Number</th>
+            <th>Description</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in items   %}
+        <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ item.date|date:"d M Y" }}</td>
+            <td>{{ item.transaction_type|title }}</td>
+            <td>{{ item.amount }}₹</td>
+            <td>{{ item.reference_no }}</td>
+            <td>{{ item.description }}</td>
+            <td>{{ item.status }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+<!-- Pagination Controls -->
+<nav aria-label="Page navigation" class="mt-0">
+  <ul class="pagination justify-content-end">
+    {% if transactions.has_previous %}
+      <li class="page-item">
+        <a class="page-link" href="?{% if request.GET.per_page %}per_page={{ request.GET.per_page }}&{% endif %}page={{ transactions.previous_page_number }}" aria-label="Previous">
+          <span aria-hidden="true">&laquo;</span>
+        </a>
+      </li>
+    {% else %}
+      <li class="page-item disabled">
+        <span class="page-link">&laquo;</span>
+      </li>
+    {% endif %}
+
+    {% for num in transactions.paginator.page_range %}
+      {% if transactions.number == num %}
+        <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+      {% elif num > transactions.number|add:'-3' and num < transactions.number|add:'3' %}
+        <li class="page-item">
+          <a class="page-link" href="?{% if request.GET.per_page %}per_page={{ request.GET.per_page }}&{% endif %}page={{ num }}">{{ num }}</a>
+        </li>
+      {% endif %}
+    {% endfor %}
+
+    {% if transactions.has_next %}
+      <li class="page-item">
+        <a class="page-link" href="?{% if request.GET.per_page %}per_page={{ request.GET.per_page }}&{% endif %}page={{ transactions.next_page_number }}" aria-label="Next">
+          <span aria-hidden="true">&raquo;</span>
+        </a>
+      </li>
+    {% else %}
+      <li class="page-item disabled">
+        <span class="page-link">&raquo;</span>
+      </li>
+    {% endif %}
+  </ul>
+</nav>
+                    <!-- end of new table -->
+                </div>
+            </div>
+
+        </section>
+<!-- Filter Modal -->
+<div class="modal fade" id="filterModal" tabindex="-1" aria-labelledby="filterModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <form method="get">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="filterModalLabel">Filter Transactions</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="start_date" class="form-label">Start Date</label>
+            <input type="date" class="form-control" id="start_date" name="start_date" value="{{start_date}}" required>
+          </div>
+          <div class="mb-3">
+            <label for="end_date" class="form-label">End Date</label>
+            <input type="date" class="form-control" id="end_date" name="end_date" value="{{end_date}}" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <a href="{% url 'transactions:day_book' %}" class="btn btn-secondary">Remove Filter</a>
+          <button type="submit" class="btn btn-primary">Apply Filter</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'vendors/apexcharts/apexcharts.js' %}"></script>
+    <script src="{% static 'js/pages/dashboard.js' %}"></script>
+    <script src="{% static 'vendors/simple-datatables/simple-datatables.js' %} "></script>
+<script>
+    // Simple Datatable
+    let table1 = document.querySelector('#table1');
+   let dataTable = new simpleDatatables.DataTable(table1,{
+      paging: false,  // ✅ Keep it true so {select} doesn't throw error
+  searchable: false,
+    });</script>
+<script>
+  //end date error in filter
+document.addEventListener("DOMContentLoaded", function () {
+  const startDate = document.getElementById("start_date");
+  const endDate = document.getElementById("end_date");
+  const dateError = document.getElementById("dateError");
+  const form = startDate.closest("form");
+
+  function validateDates() {
+    if (startDate.value && endDate.value && endDate.value < startDate.value) {
+      dateError.textContent = "End Date cannot be before Start Date.";
+      dateError.style.display = "block";
+      return false;
+    } else {
+      dateError.textContent = "";
+      dateError.style.display = "none";
+      return true;
+    }
+  }
+
+  // Validate on change/input
+  startDate.addEventListener("input", function () {
+    endDate.min = this.value;
+    validateDates();
+  });
+
+  endDate.addEventListener("input", validateDates);
+
+  // Validate on submit
+  form.addEventListener("submit", function (e) {
+    if (!validateDates()) {
+      e.preventDefault();
+    }
+  });
+});
+</script>
+<script>
+function validateTransferForm() {
+    let amount = document.getElementById("transfer-amount").value;
+    let error = document.getElementById("amountError");
+
+    if (amount <= 0) {
+        error.textContent = "Please enter a valid amount greater than 0.";
+        return false;
+    }
+
+    error.textContent = "";
+    return true;
+}
+</script>
+
+<script>
+  
+function validateTransferForm() {
+    const amountField = document.getElementById("transfer-amount");
+    const errorField = document.getElementById("amountError");
+    const amount = parseFloat(amountField.value);
+
+    if (isNaN(amount) || amount <= 0) {
+        errorField.innerText = "Enter a valid amount.";
+        return false;
+    }
+
+    errorField.innerText = "";
+    return true;
+}
+</script>
+{% endblock %}

@@ -1,0 +1,310 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Add Users{% endblock %}
+
+{% block extra_css %}
+{% endblock %}
+{% block page_title %}Add Employee {% endblock %}
+{% block back_button %} <a href="{% url 'userapp:employee' %}" class="btn btn-primary me-3" >←</a>{% endblock %}
+{% block content %}
+              
+
+              
+
+                <section id="multiple-column-form" style="min-height: 79vh;">
+                    <div class="row match-height">
+                        <div class="col-12">
+                            <div class="card">
+                                <!-- <div class="card-header">
+                                    <h4 class="card-title">Multiple Column</h4>
+                                </div> -->
+                                <div class="card-content">
+                                    <div class="card-body">
+                                       <form class="form" method="post" onsubmit="return validateForm();">
+                                            {% csrf_token %}
+                                            <div class="row">
+                                               <!-- User ID (optional select dropdown) -->
+                                                <div class="col-md-6 col-12">
+                                                    <div class="form-group">
+                                                        <label for="user_id">User ID</label>
+                                                        <select id="user_id" class="form-control" name="user_id">
+                                                            <option value="">-- Select User ID (optional) --</option>
+                                                            {% for user in users %}
+                                                                <option value="{{ user.id }}">{{ user.username }}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                        <p class="text-danger" id="userIdError"></p>
+                                                    </div>
+                                                </div>
+                                                <!-- Name -->
+                                                <div class="col-md-6 col-12">
+                                                    <div class="form-group">
+                                                        <label for="first-name-column">Name</label>
+                                                        <input type="text" id="first_name" class="form-control"
+                                                            placeholder="Full Name" name="name" required>
+                                                        <p class="text-danger" id="firstNameError"></p>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Designation -->
+                                                <div class="col-md-6 col-12">
+                                                    <div class="form-group">
+                                                        <label for="designation">Designation</label>
+                                                        <input type="text" id="designation" class="form-control"
+                                                            placeholder="Designation" name="designation" required>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Monthly Salary -->
+                                                <div class="col-md-6 col-12">
+                                                    <div class="form-group">
+                                                        <label for="monthly_salary">Monthly Salary</label>
+                                                        <input type="number" step="0.01" id="monthly_salary" class="form-control"
+                                                            name="monthly_salary" placeholder="Monthly Salary" required>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Whatsapp Number -->
+                                                <div class="col-md-6 col-12">
+                                                    <div class="form-group">
+                                                        <label for="whatsapp_number">Whatsapp Number</label>
+                                                        <input type="text" id="whatsapp_number" class="form-control"
+                                                            name="whatsapp_number" placeholder="Whatsapp Number" required>
+                                                        <p class="text-danger" id="whatsappNumberError"></p>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Account Number  -->
+                                                <div class="col-md-6 col-12">
+                                                    <div class="form-group">
+                                                        <label for="account_number">Thanal Account Number</label>
+                                                        <input type="text" id="account_number" class="form-control"
+                                                            name="account_number" placeholder="Account Number" required>
+                                                        <p class="text-danger" id="accountNumberError"></p>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Job Started Date -->
+                                                <div class="col-md-6 col-12">
+                                                    <div class="form-group">
+                                                        <label for="job_started_date">Job Started Date</label>
+                                                        <input type="date" id="job_started_date" class="form-control"
+                                                            name="job_started_date">
+                                                    </div>
+                                                </div>
+
+                                                <!-- Job Ended Date -->
+                                                <!-- <div class="col-md-6 col-12 ">
+                                                    <div class="form-group">
+                                                        <label for="job_ended_date">Job Ended Date</label>
+                                                        <input type="date" id="job_ended_date" class="form-control"
+                                                            name="job_ended_date">
+                                                    </div>
+                                                </div> -->
+
+                                                <!-- Reason for Leaving -->
+                                                <!-- <div class="col-12">
+                                                    <div class="form-group">
+                                                        <label for="reason_for_leaving">Reason for Leaving</label>
+                                                        <textarea id="reason_for_leaving" class="form-control"
+                                                            name="reason_for_leaving" placeholder="Explain if applicable" rows="3"></textarea>
+                                                    </div>
+                                                </div> -->
+
+                                                <!-- Submit / Reset Buttons -->
+                                                <div class="col-12 d-flex justify-content-end">
+                                                    <button type="submit" class="btn btn-success me-1 mb-1">Submit</button>
+                                                    <button type="reset" class="btn btn-light-secondary me-1 mb-1">Reset</button>
+                                                </div>
+                                            </div>
+                                        </form>
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+{% endblock %}
+{% block extra_js %}
+<script>
+function validateForm() {
+    let isValid = true;
+
+    // Name validation
+    const name = document.getElementById("first_name").value;
+    const nameError = document.getElementById("firstNameError");
+    const nameRegex = /^[A-Za-z.\s]+$/;
+    if (!name || !nameRegex.test(name)) {
+        nameError.textContent = "Enter a valid name (letters, spaces, dot only)";
+        isValid = false;
+    } else {
+        nameError.textContent = "";
+    }
+
+    // Designation
+    const designation = document.getElementById("designation").value;
+    if (!designation) {
+        alert("Designation is required");
+        isValid = false;
+    }
+
+    // Monthly Salary
+    const salary = document.getElementById("monthly_salary").value;
+    if (!salary) {
+        alert("Monthly salary is required");
+        isValid = false;
+    }
+
+    // Whatsapp number validation
+    const whatsapp = document.getElementById("whatsapp_number").value;
+    const whatsappError = document.getElementById("whatsappNumberError");
+    const indianPhoneRegex = /^[6-9]\d{9}$/;
+    if (!indianPhoneRegex.test(whatsapp)) {
+        whatsappError.textContent = "Enter a valid 10-digit Indian mobile number.";
+        isValid = false;
+    } else {
+        whatsappError.textContent = "";
+    }
+    // Account number validation
+    const accountNumber = document.getElementById("account_number").value;
+    const accountNumberError = document.getElementById("accountNumberError");
+    if (!accountNumber) {
+        accountNumberError.textContent = "Account number is required.";
+        isValid = false;
+    } else {
+        accountNumberError.textContent = "";
+    }
+    // Job started date
+    const jobStartDate = document.getElementById("job_started_date").value;
+    if (!jobStartDate) {
+        alert("Job started date is required");
+        isValid = false;
+    }
+
+    return isValid;
+}
+
+// // Real-time AJAX validation for user_id
+// document.getElementById("user_id").addEventListener("input", function () {
+//     const userId = this.value;
+//     fetch(`/validate-user-id/?user_id=${userId}`)
+//         .then(response => response.json())
+//         .then(data => {
+//             document.getElementById("userIdError").textContent = data.valid ? "" : data.message;
+//         });
+// });
+document.getElementById("user_id").addEventListener("change", function () {
+    const userId = this.value;
+    const userIdError = document.getElementById("userIdError");
+
+    if (!userId) {
+        userIdError.textContent = "";
+        document.getElementById("first_name").value = "";
+        document.getElementById("whatsapp_number").value = "";
+        return;
+    }
+
+    fetch(`/validate-user-id/?user_id=${userId}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.valid) {
+                userIdError.textContent = "";
+
+                // Fetch user data only if valid
+                fetch(`/get-user-details/?user_id=${userId}`)
+                    .then(response => response.json())
+                    .then(user => {
+                        document.getElementById("first_name").value = user.first_name || "";
+                        document.getElementById("whatsapp_number").value = user.wapp_number || "";
+                    });
+
+            } else {
+                userIdError.textContent = data.message;
+                document.getElementById("first_name").value = "";
+                document.getElementById("whatsapp_number").value = "";
+            }
+        });
+});
+
+// Real-time AJAX validation for account number
+// document.getElementById("account_number").addEventListener("input", function () {
+//     const accountNumber = this.value;
+//     fetch(`/validate-account-number/?account_number=${accountNumber}`)
+//         .then(response => response.json())
+//         .then(data => {
+//             document.getElementById("accountNumberError").textContent = data.valid ? "" : data.message;
+//         });
+// });
+// Real-time AJAX validation for account number
+// document.getElementById("account_number").addEventListener("input", function () {
+//     const accountNumber = this.value;
+//     const firstName = document.getElementById("name").value;
+
+//     // Encode values to handle spaces/special characters
+//     const params = new URLSearchParams({
+//         account_number: accountNumber,
+//         first_name: firstName,
+//     });
+
+//     fetch(`/validate-account-number/?${params.toString()}`)
+//         .then(response => response.json())
+//         .then(data => {
+//             document.getElementById("accountNumberError").textContent = data.valid ? "" : data.message;
+//         });
+// });
+// document.getElementById("account_number").addEventListener("input", function () {
+//     const accountNumber = this.value;
+//     const fullName = document.getElementById("first_name").value;
+
+//     const params = new URLSearchParams({
+//         account_number: accountNumber,
+//         name: fullName, // must match backend .get('name')
+//     });
+
+//     fetch(`/validate-account-number/?${params.toString()}`)
+//         .then(response => response.json())
+//         .then(data => {
+//             document.getElementById("accountNumberError").textContent = data.valid ? "" : data.message;
+//         });
+// });
+function validateAccountDetails() {
+    const accountNumber = document.getElementById("account_number").value;
+    const fullName = document.getElementById("first_name").value;
+
+    if (!accountNumber) {
+        document.getElementById("accountNumberError").textContent = "Account number is required.";
+        return;
+    }
+
+    const params = new URLSearchParams({
+        account_number: accountNumber,
+        name: fullName
+    });
+
+    fetch(`/validate-account-number/?${params.toString()}`)
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById("accountNumberError").textContent = 
+                data.valid ? "" : data.message;
+        })
+        .catch(() => {
+            document.getElementById("accountNumberError").textContent = "Error validating account.";
+        });
+}
+
+// Attach validation to both fields
+document.getElementById("account_number").addEventListener("input", validateAccountDetails);
+document.getElementById("first_name").addEventListener("input", validateAccountDetails);
+
+
+</script>
+
+<script src="{% static 'js/custom/add_user_validation.js' %}"></script>
+
+
+
+
+{% endblock %}

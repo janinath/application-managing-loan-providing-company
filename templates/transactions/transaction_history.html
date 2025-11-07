@@ -1,0 +1,328 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Transaction history{% endblock %}
+{% load custom_filters %}
+
+{% block extra_css %}<link rel="stylesheet" href="{% static 'vendors/simple-datatables/style.css' %} ">
+    <link rel="stylesheet" href="{% static 'css/custom/custom_table.css' %}">
+
+<style>
+.card-header {
+    padding: 0.5rem;}
+    
+table th, table td{
+    font-size: smaller;
+}
+
+</style>
+{% endblock %}
+{% block button %}
+                    <button class="btn btn-primary" onclick="printData()">
+                        <i class="bi bi-printer"></i> Print
+                    </button>
+                    <button class="btn btn-warning" onclick="downloadDetails()">
+                        <i class="bi bi-download"></i> Download
+                    </button>
+                    
+{% endblock %}
+{% block content %}
+
+
+   <section class="section" style="min-height: 75vh;">
+                    <div class="row" id="table-bordered">
+                        <div class="col-12">
+                            <div class="card">
+                               
+                                <div class="card-content" style="border: 2px solid rgb(123, 151, 123);border-radius: 10px;">
+                                    
+                                    <div class="table-responsive">
+                                        <table class="table table-bordered mb-0 dataTable-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Field</th>
+                                                    <th>Details</th>
+                                                    
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <th>Account Number</th>
+                                                    <td>{{ account_number }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <th>Account Name</th>
+                                                    <td>{{ customer_name|title }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <th>Scheme</th>
+                                                    <td>{{ account.scheme|title }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <th>Period</th>
+                                                    <td>{{ start_date }} - {{ end_date }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <th>Opening Balance</th>
+                                                    <td>{{ opening_balance }}</td>
+                                                </tr>
+                                               <tr>
+                                                    <th>Current Balance</th>
+                                                    <td>{{ balance }}</td>
+                                               </tr>
+                                               {% if closed_date %}
+                                               <tr>
+                                                    <th>Closed Date</th>
+                                                    <td>{{ closed_date |date:"F d, Y h:i A"}}</td>
+                                               </tr>
+                                               {% endif %}
+                                        </table>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                    <table class="table table-striped" id="table1">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Date</th>
+                                <th>Reference Number</th>
+                                <th>Transaction Type</th>
+                                <th>Amount</th>
+                                <th>Running Balance</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Opening balance -->
+                            <!-- <tr>
+                                <td>--</td>
+                                <td>{{ start_date }}</td>
+                                <td>--</td>
+                                <td><strong>Opening Balance</strong></td>
+                                <td>--</td>
+                                <td><strong>{{ opening_balance|floatformat:2 }}</strong></td>
+                            </tr> -->
+                             {% for item in transactions %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td>{{ item.txn.timestamp|date:"M d, Y" }}</td>
+                                <td>{{ item.txn.transaction_number }}</td>
+                                <td>
+                                    {% if item.txn.transaction_number|slice:":2" == "LN" or item.txn.transaction_number|slice:":2" == "TN" %}
+                                        Loan Disbursement
+                                    {% else %}
+                                        {{ item.txn.transaction_type|replace_underscore_with_space }}
+                                    {% endif %}
+                                </td>
+                                <td>{{ item.txn.amount }}</td>
+                                <td>{{ item.balance_after|floatformat:2 }}</td>
+                            </tr>
+                            {% endfor %}
+                                
+                            
+                            
+                          
+                           
+                          
+                            
+                        </tbody>
+                    </table>
+                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                </section>
+        <!-- <section class="section" style="min-height: 75vh;">
+            <div class="card">
+                <div class="card-header">
+                </div>
+                
+            </div>
+
+        </section> -->
+
+ 
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'vendors/simple-datatables/simple-datatables.js' %} "></script>
+<!-- <script>
+    // Simple Datatable
+    let table1 = document.querySelector('#table1');
+    let dataTable = new simpleDatatables.DataTable(table1);
+</script> -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<script>
+    const logoURL = "{% static 'images/logo/thanal.png' %}";
+    const currentDate = new Date().toLocaleDateString();
+   function printData() {
+    const logoURL = "{% static 'images/logo/thanal.png' %}";
+    const currentDate = new Date().toLocaleDateString();
+    const cardContent = document.querySelector('.card').cloneNode(true); // Clone the card content
+
+    const printWindow = window.open('', '_blank');
+
+    printWindow.document.write(`
+        <html>
+        <head>
+            <title>Transaction History</title>
+<link rel="stylesheet" href="{% static 'vendors/simple-datatables/style.css' %} ">
+    <link rel="stylesheet" href="{% static 'css/custom/custom_table.css' %}">
+
+<style>
+   
+
+    .header-info {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 10px;
+    }
+
+    .logo {
+        width: 60px;
+    }
+
+    .date {
+        font-size: 12px;
+        text-align: right;
+    }
+
+    .title {
+        font-size: 20px;
+        font-weight: bold;
+        text-align: center;
+    }
+
+    table {
+        border-collapse: collapse;
+        width: 100%;
+    }
+
+    table th,
+    table td {
+        border: 1px solid #a8baaf;
+        padding: 6px;
+        font-size: 12px;
+    }
+
+    .card {
+        border: 2px solid white;
+        border-radius: 10px;
+        padding: 15px;
+        margin-bottom: 20px;
+    }
+
+    .card-content .table th {
+        background-color: #25cb9d;
+    }
+
+    .table-striped tbody tr:nth-child(even) {
+        background-color: #f9f9f9;
+    }
+.card-body{
+margin-top:15px;
+}
+</style>
+
+        </head>
+        <body>
+            <div class="header-info">
+                <img class="logo" src="${logoURL}" alt="Logo">
+                <div class="date"><strong>Printed On:</strong> ${currentDate}</div>
+            </div>
+            <div class="title">Transaction History</div>
+            ${cardContent.outerHTML}
+        </body>
+        </html>
+    `);
+
+    printWindow.document.close();
+    printWindow.focus();
+
+    printWindow.onload = function () {
+        printWindow.print();
+        printWindow.close();
+    };
+}
+
+
+function downloadDetails() {
+    const logoURL = "{% static 'images/logo/thanal.png' %}";
+    const currentDate = new Date().toLocaleDateString();
+    const accountNumber = "{{ account_number }}";
+
+    // Clone card content
+    const printableContent = document.querySelector(".card").cloneNode(true);
+
+    // Wrap it in a styled container with logo/date/header
+    const contentHTML = `
+        <style>
+           
+            table, th, td {
+                border-collapse: collapse;
+                padding: 6px;
+                font-size: 13px;
+            }
+            th {
+                background-color: #25cb9d;
+               
+            }
+            .header-section {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 20px;
+            }
+            .logo {
+                max-height: 60px;
+            }
+            .date {
+                font-size: 14px;
+            }
+            .title {
+                font-size: 20px;
+                font-weight: bold;
+                text-align: center;
+            }
+                .card-content {
+        border: 2px solid white !important;
+        
+    }
+        </style>
+        <div>
+            <div class="header-section">
+                <img class="logo" src="${logoURL}" alt="Thanal Logo">
+                <div class="date"><strong>Printed on:</strong> ${currentDate}</div>
+            </div>
+            <div class="title">Transaction History</div>
+        </div>
+    `;
+
+    // Create wrapper
+    const wrapper = document.createElement('div');
+    wrapper.innerHTML = contentHTML;
+    wrapper.appendChild(printableContent);
+
+    document.body.appendChild(wrapper); // Append to body temporarily
+
+    // Trigger html2pdf
+    html2pdf().set({
+        margin: 10,
+        filename: `${accountNumber}_Transaction_History.pdf`,
+        html2canvas: { scale: 2 },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    })
+    .from(wrapper)
+    .save()
+    .then(() => {
+        document.body.removeChild(wrapper); // Clean up after download
+    });
+}
+
+</script>
+
+{% endblock %}

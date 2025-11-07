@@ -1,0 +1,206 @@
+{% load static %}
+<div id="sidebar" class="active">
+    <div class="sidebar-wrapper active d-flex flex-column">
+        <div class="sidebar-header">
+            <div class="d-flex justify-content-between">
+                <div class="logo">
+                    <a href=""><img src="{% static 'images/logo/thanal.png' %}" alt="Logo" srcset=""></a><span style="color:rgb(0, 69, 0) ;"> തണൽ</span>
+
+                </div>
+                <div class="toggler">
+                    <a href="#" class="sidebar-hide d-xl-none d-block"><i class="bi bi-x bi-middle"></i></a>
+                </div>
+            </div>
+        </div>
+       
+        <div class="sidebar-menu">
+            <ul class="menu">
+                <li class="sidebar-title"></li> <!--if want to add menu -->
+
+                <li class="sidebar-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                    <a href="{% url 'userapp:dashboard' %}" class='sidebar-link'>
+                        <i class="bi bi-grid-fill"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+
+                <li class="sidebar-item  has-sub {% if request.resolver_match.url_name in 'manage_scheme_accounts add_suraksha add_thanal edit_account view_account view_suraksha_accounts view_thanal_accounts' %}active{% endif %}">
+                    <a href="#" class='sidebar-link'>
+                        <i class="bi bi-stack"></i>
+                        <span>Accounts</span>
+                    </a>
+                    <ul class="submenu {% if request.resolver_match.url_name in 'manage_scheme_accounts add_suraksha add_thanal edit_account view_account view_thanal_accounts view_suraksha_accounts' %}active{% endif %}">
+                        <li class="submenu-item {% if request.resolver_match.url_name == 'manage_scheme_accounts add_thanal membership_fee passbook_fee edit_account view_account view_thanal_accounts' %}active{% endif %}">
+                            <a href="{% url 'bankaccounts:manage_scheme_accounts' 'thanal' %}">Thanal</a>
+                        </li>
+                        <li class="submenu-item {% if request.resolver_match.url_name == 'manage_scheme_accounts add_suraksha membership_fee passbook_fee edit_account view_account view_suraksha_accounts' %}active{% endif %}">
+                            <a href="{% url 'bankaccounts:manage_scheme_accounts' 'suraksha' %}">Suraksha</a>
+                        </li>
+                       
+                    
+                    </ul>
+                </li>
+
+                <li class="sidebar-item  has-sub {% if request.resolver_match.url_name in 'manage_transaction manage_deposits manage_withdrawals expense_tracking add_expense membership_fee passbook_fee' %}active{% endif %}">
+                    <a href="#" class='sidebar-link'>
+                        <i class="bi bi-collection-fill"></i>
+                        <span>Funds</span>
+                    </a>
+                    <ul class="submenu {% if request.resolver_match.url_name in 'manage_transaction manage_deposits manage_withdrawals expense_tracking add_expense membership_fee passbook_fee' %}active{% endif %}">
+                        <li class="submenu-item {% if request.resolver_match.url_name in 'manage_transaction manage_deposits' %}active{% endif %}">
+                            <a href="{% url 'transactions:manage_transaction' 'deposit' %}">Deposits</a>
+                        </li>
+                        <li class="submenu-item {% if request.resolver_match.url_name in 'manage_transaction manage_withdrawals' %}active{% endif %}">
+                            <a href="{% url 'transactions:manage_transaction' 'withdrawal' %}">Withdrawals</a>
+                        </li>
+                        <li class="submenu-item {% if request.resolver_match.url_name in 'membership_fee' %}active{% endif %}">
+                            <a href="{% url 'bankaccounts:membership_fee' %}">Membership Fee</a>
+                        </li>
+                        <li class="submenu-item {% if request.resolver_match.url_name in 'passbook_fee' %}active{% endif %}">
+                            <a href="{% url 'bankaccounts:passbook_fee' %}">Passbook Fee</a>
+                        </li>
+                        <li class="submenu-item {% if request.resolver_match.url_name == 'expense_tracking add_expense' %}active{% endif %}">
+                            <a href="{% url 'transactions:expense_tracking' %}">Expense/Income</a>
+                        </li>
+                    </ul>
+                </li>
+                
+                <li class="sidebar-item  has-sub {% if request.resolver_match.url_name in 'loan_check_eligibility loan_issuance loan_applications loan_detail view_schedule_for_one_loan loan_repayments make_loan_repayment repayment_detail loan_securities security_details add_gold_security add_vehicle_security add_land_security add_other_security edit_gold_security edit_vehicle_security edit_land_security edit_other_security approved_securities' %}active{% endif %}">
+                    <a href="#" class='sidebar-link'>
+                        <i class="bi bi-grid-1x2-fill"></i>
+                        <span>Loans</span>
+                    </a>
+                    <ul class="submenu {% if request.resolver_match.url_name in 'loan_check_eligibility loan_issuance loan_applications loan_detail view_schedule_for_one_loan loan_repayments make_loan_repayment repayment_detail loan_securities security_details add_gold_security add_vehicle_security add_land_security add_other_security edit_gold_security edit_vehicle_security edit_land_security edit_other_security approved_securities' %}active{% endif %}">
+                        <li class="submenu-item {% if request.resolver_match.url_name in 'loan_check_eligibility loan_issuance loan_applications loan_detail view_schedule_for_one_loan loan_repayments make_loan_repayment repayment_detail loan_securities' %}active{% endif %}">
+                            <a href="{% url 'loan:loan_check_eligibility' %}">Issue Loan</a>
+                        </li>
+                        
+                        <!-- <li class="submenu-item {% if request.resolver_match.url_name in 'loan_check_eligibility loan_issuance loan_applications loan_detail view_schedule_for_one_loan loan_repayments make_loan_repayment repayment_detail loan_securities security_details add_gold_security add_vehicle_security add_land_security add_other_security edit_gold_security edit_vehicle_security edit_land_security edit_other_security approved_securities' %}active{% endif %}">
+                            <a class="disabled" href="{% url 'loan:loan_securities' %}">Loan Security</a>
+                        </li> -->
+                        <li class="submenu-item {% if request.resolver_match.url_name in 'loan_check_eligibility loan_issuance loan_applications loan_detail view_schedule_for_one_loan loan_repayments make_loan_repayment repayment_detail' %}active{% endif %}">
+                            <a href="{% url 'loan:loan_applications' %}">Loan Applications</a>
+                        </li>
+                        <li class="submenu-item {% if request.resolver_match.url_name in 'loan_check_eligibility loan_issuance loan_applications loan_detail view_schedule_for_one_loan loan_repayments make_loan_repayment repayment_detail' %}active{% endif %}">
+                            <a href="{% url 'loan:loan_repayments' %}">Loan Repayments</a>
+                        </li>
+                        
+                    </ul>
+                </li>
+                <li class="sidebar-item  has-sub {% if request.resolver_match.url_name in 'day_book cash_status transaction_statements' %}active{% endif %}">
+                    <a href="#" class='sidebar-link'>
+                        <i class="bi bi-grid-1x2-fill"></i>
+                        <span>Finance Reports</span>
+                    </a>
+                    <ul class="submenu {% if request.resolver_match.url_name in 'day_book cash_status transaction_statements' %}active{% endif %}">
+                        <li class="submenu-item {% if request.resolver_match.url_name == 'day_book' %}active{% endif %}">
+                            <a href="{% url 'transactions:day_book' %}">Day Book</a>
+                        </li>
+                        
+                        <li class="submenu-item {% if request.resolver_match.url_name == 'cash_status' %}active{% endif %}">
+                            <a href="{% url 'transactions:cash_status' %}">Cash Status</a>
+                        </li>
+                        <li class="submenu-item {% if request.resolver_match.url_name == 'transaction_statements' %}active{% endif %}">
+                            <a href="{% url 'transactions:transaction_statements' %}">Transaction Statements</a>
+                        </li>
+                        
+
+                        
+                    </ul>
+                </li>
+                <li class="sidebar-item  has-sub {% if request.resolver_match.url_name in 'omnidocs_list add_doc doc_details' %}active{% endif %}">
+                    <a href="#" class='sidebar-link'>
+                        <i class="bi bi-grid-1x2-fill"></i>
+                        <span>Omnidocs</span>
+                    </a>
+                    <ul class="submenu {% if request.resolver_match.url_name in 'omnidocs_list add_doc doc_details' %}active{% endif %}">
+                        <li class="submenu-item {% if request.resolver_match.url_name == 'add_doc' %}active{% endif %}">
+                            <a class="" href="{% url 'omnidocs:add_doc' %}"><span class="badge bg-primary">Upload Files</span></a>
+                        </li>
+                        <li class="submenu-item {% if request.resolver_match.url_name == 'omnidocs_list add_doc doc_details' and request.resolver_match.kwargs.category == 'All' %}active{% endif %}">
+                            <a href="{% url 'omnidocs:omnidocs_list' %}">Documents </a>
+                        </li>
+                        
+                     
+                        
+                    </ul>
+                </li>
+
+                {% if user.is_superuser %}
+                <li class="sidebar-item  has-sub {% if request.resolver_match.url_name in 'manage_users add_users user_update activity_logs' %}active{% endif %}">
+                    <a href="#" class='sidebar-link'>
+                        <i class="bi bi-grid-1x2-fill"></i>
+                        <span>Administartion</span>
+                    </a>
+                    <ul class="submenu {% if request.resolver_match.url_name in 'manage_users user_update activity_logs add_users' %}active{% endif %}">
+                        <li class="submenu-item {% if request.resolver_match.url_name == 'manage_users' %}active{% endif %}">
+                            <a href="{% url 'userapp:manage_users' %}">Manage Users</a>
+                        </li>
+                        <li class="submenu-item {% if request.resolver_match.url_name == 'add_users' %}active{% endif %}">
+                            <a href="{% url 'userapp:add_users' %}">Add Users</a>
+                        </li>
+                         <!-- <li class="submenu-item {% if request.resolver_match.url_name == 'activity_logs' %}active{% endif %}">
+                            <a href="{% url 'userapp:activity_logs'  %}">View Activity Logs</a>
+                        </li> -->
+                        
+                    </ul>
+                </li>
+                <li class="sidebar-item  has-sub {% if request.resolver_match.url_name in 'employee_add employee monthly_salary_disbursement salary_processing_panel add_advance_salary pay_slips employee_update employee_detail_view print_pay_slip' %}active{% endif %}">
+                    <a href="#" class='sidebar-link'>
+                        <i class="bi bi-collection-fill"></i>
+                        <span>Employee Master</span>
+                    </a>
+                    <ul class="submenu {% if request.resolver_match.url_name in 'employee_add employee monthly_salary_disbursement salary_processing_panel add_advance_salary pay_slips employee_update employee_detail_view print_pay_slip' %}active{% endif %}">
+                        <li class="submenu-item {% if request.resolver_match.url_name in 'employee employee_update employee_detail_view print_pay_slip' %}active{% endif %}">
+                            <a href="{% url 'userapp:employee'  %}">Manage Employee</a>
+                        </li>
+                        <li class="submenu-item {% if request.resolver_match.url_name in 'salary_processing_panel' %}active{% endif %}">
+                            <a href="{% url 'userapp:salary_processing_panel'  %}">Salary Suspense A/C</a>
+                        </li>
+                       
+                        <li class="submenu-item {% if request.resolver_match.url_name in 'monthly_salary_disbursement' %}active{% endif %}">
+                            <a href="{% url 'userapp:monthly_salary_disbursement'  %}">Salary Disbursement</a>
+                        </li>
+                         <li class="submenu-item {% if request.resolver_match.url_name in 'add_advance_salary' %}active{% endif %}">
+                            <a href="{% url 'userapp:add_advance_salary'  %}">Advance Payment</a>
+                        </li>
+                        
+                    </ul>
+                </li>
+                {% endif %}
+            </ul>
+        </div>
+         
+         <!-- Logout Button Fixed at Bottom -->
+        <div class="mt-auto p-3">
+              <!-- <div class="card">
+                    <div class="card-body d-flex align-items-center">
+                            <div class="">
+                                <img src="{% static 'images/faces/1.jpg' %}" alt="Face 1" width="20px" height="20px">
+                            </div>
+                            <div class="name">
+                                <h5 class="font-bold ms-2 mt-2">{{ user.username|capfirst }}</h5>
+                                <h6 class="text-muted ms-2">{% if user.is_superuser %}
+                                    Superadmin
+                                {% elif user.is_staff %}
+                                    Admin
+                                {% else %}
+                                    Guest
+                                {% endif %}</h6>
+                                
+                        </div>
+                    </div>
+                </div> -->
+            <form method="POST" action="{% url 'userapp:logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger w-100">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </button>
+            </form>
+        </div>
+        <button class="sidebar-toggler btn x"><i data-feather="x"></i></button>
+    
+    </div>
+    
+   
+</div>

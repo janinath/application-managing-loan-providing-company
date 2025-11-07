@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Edit Loan{% endblock %}
+
+{% block extra_css %}
+{% endblock %}
+{% block page_title %}Edit Loan Application{% endblock %}
+{% block content %}
+
+
+
+ <section id="basic-vertical-layouts" class="m-3">
+    <div class="row match-height">
+        <div class="col-3 col-sm-1"></div>
+        <div class="col-6">
+            <div class="card position-relative">
+                <div class="card-content">
+                    <div class="card-body position-relative">
+                        
+                        <!-- Profile Image Top-Right -->
+                        <div class="position-absolute top-0 end-0 m-3 d-none d-md-block">
+                            {% if account.photo %}
+                            <img src="{{account.photo.url}}" alt="Profile Picture"
+                                 class="rounded-circle border border-2" style="width: 100px; height: 100px; object-fit: cover;">
+                            {% endif %}
+                        </div>
+
+                        <!-- Form Content -->
+                        <form class="form form-vertical" method="post">
+                            {% csrf_token %}
+                            <div class="form-body">
+                                <div class="row">
+                                     <div class="col-12">
+                                    <div class="form-group">
+                                        <label for="first-name-column">Account Number</label>
+                                        <input type="text" value="{{loan.account.account_number}}" class="form-control" readonly>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="form-group">
+                                        <label for="last-name-column">Scheme</label>
+                                        <input type="text" value="{{loan.account.scheme|title}}" class="form-control" readonly>
+
+                                    </div>
+                                </div>
+                                         <div class="col-12">
+                                    <div class="form-group">
+                                        <label for="city-column">Customer Name</label>
+                                        <input type="text" value="{{loan.account.full_name|title}}" class="form-control" readonly>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="form-group">
+                                        <label for="last-name-column">WhatsApp Number</label>
+                                        <input type="text" value="{{loan.account.mobile_number}}" class="form-control" readonly>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="form-group">
+                                        <label for="city-column">Aadhar Number</label>
+                                        <input type="text" value="{{loan.account.aadhar_number}}" class="form-control" readonly>
+                                    </div>
+                                </div>
+                                        <!-- Other fields... -->
+                                        <div class="form-group">
+                                            <label for="country-floating">Amount</label>
+                                            <input type="text" id="amount" class="form-control"
+                                                name="amount" placeholder="Amount" value="{{loan.amount}}" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="basicSelect">Security Type</label>
+                                            <input type="text" id="" class="form-control"
+                                                name="" placeholder="" value="{{loan.security_type|title}}" required readonly>
+                                            <!-- <select class="form-select" id="basicSelect" name="security_type" required>
+                                                <option value="{{loan.security_type}}">{{loan.security_type|title}}</option>
+                                                {% for value, label in security_types %}
+                                                     {% if value != loan.security_type %}
+                                                        <option value="{{ value }}">{{ label|capfirst }}</option>
+                                                    {% endif %}
+                                                {% endfor %}
+                                            </select> -->
+                                        </div>
+                                        <div class="d-flex justify-content-end">
+                                            <button type="submit" class="btn btn-success me-1 mb-1">Edit</button>
+                                            <button type="reset" class="btn btn-light-secondary me-1 mb-1">Reset</button>
+                                        </div>
+                                    
+                                </div>
+                            </div>
+                        </form>
+
+                        <!-- Optional: show image also on smaller devices -->
+                        <div class="d-block d-md-none text-center mt-3">
+                            {% if account.photo %}
+                            <img src="{{account.photo.url}}" alt="Profile Picture"
+                                 class="rounded-circle border border-2" style="width: 100px; height: 100px; object-fit: cover;">
+                            {% endif %}
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+ 
+{% if messages %}
+<div aria-live="polite" aria-atomic="true" class="position-relative">
+    <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1055;">
+        {% for message in messages %}
+        <div class="toast align-items-center text-white bg-success border-0 show" role="alert">
+            <div class="d-flex">
+                <div class="toast-body">
+                    {{ message }}
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" arial-label="Close"></button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+ 
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        var toastElList = [].slice.call(document.querySelectorAll('.toast'))
+        var toastList = toastElList.map(function(toastEl) {
+            return new bootstrap.Toast(toastEl, { delay: 3000 });
+        });
+        toastList.forEach(t => t.show());
+    });
+</script>
+{% endblock %}

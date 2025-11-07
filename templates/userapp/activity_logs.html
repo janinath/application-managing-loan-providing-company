@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'vendors/simple-datatables/style.css' %} ">
+    <link rel="stylesheet" href="{% static 'css/custom/custom_table.css' %}">
+
+{% endblock %}
+{% block title %}
+User Activity Logs
+{% endblock %}
+{% block page_title %}User Activity Logs{% endblock %}
+{% block back_button %}{% endblock %}
+{% block content %}
+<section class="section" style="min-height: 75vh;">
+<div class="card">
+    <div class="card-body">
+<table class="table table-striped" id="table1">
+        <thead>
+            <tr>
+                <th>No</th>
+                <th>Timestamp</th>
+                <!-- <th>IP Address</th> -->
+                <!-- <th>User</th> -->
+                <th>Action</th>
+                <!-- <th>Model/Object</th> -->
+                
+                
+            </tr>
+        </thead>
+        <tbody>
+            {% for log in logs %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ log.timestamp|date:"d M Y, h:i A" }}</td>
+                <!-- <td>{{ log.ip_address }}</td> -->
+
+<!-- <td>
+  {% if log.user %}
+    {{ log.user.username }}
+  {% else %}
+    Anonymous
+  {% endif %}
+</td> -->
+                <td>{{ log.action }}</td>
+                <!-- <td>{{ log.model_name }} / {{ log.object_id }}</td> -->
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" class="text-center">No logs available.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</div>
+</section>
+
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'vendors/simple-datatables/simple-datatables.js' %} "></script>
+<script>
+// Simple Datatable
+let table1 = document.querySelector('#table1');
+let dataTable = new simpleDatatables.DataTable(table1);
+</script>
+{% endblock %}

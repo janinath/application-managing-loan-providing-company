@@ -1,0 +1,270 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Transaction Statements{% endblock %}
+
+{% block extra_css %}
+{% endblock %}
+{% block back_button %}{% endblock %}
+{% block content %}
+
+{% if messages %}
+<div class="alert-container">
+    {% for message in messages %}
+        <div class="alert alert-danger d-flex justify-content-between align-items-center">
+            <span>{{ message }}</span>
+            
+        </div>
+    {% endfor %}
+</div>
+{% endif %}
+<div class="alert-container"></div>
+<section id="basic-horizontal-layouts">
+    <div class="d-flex align-items-center justify-content-center" style="min-height: 85vh;">
+        <div class="col-md-6 col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title">Transaction Statement</h4>
+                </div>
+                <div class="card-content">
+                    <div class="card-body">
+                        <form class="form form-horizontal" onsubmit="return validateForm()" method="post">
+                            {% csrf_token %}
+                            <div class="form-body">
+                                <div class="row">
+                                    <!-- Account Number -->
+                                    <div class="col-md-5">
+                                        <label>Account Number</label>
+                                    </div>
+                                    <div class="col-md-7 form-group">
+                                        <input type="text" id="account_number" class="form-control"
+                                            name="account_number" placeholder="Account Number" required>
+                                        <p id="account_error" class="text-danger d-none">Account must start with TD or SD followed by numbers.</p>
+                                    </div>
+                                    <!-- Account Holder Name -->
+                                    <div class="col-md-5">
+                                        <label>Account Holder</label>
+                                    </div>
+                                    <div class="col-md-7 form-group">
+                                        <input type="text" id="account_holder_name" class="form-control"
+                                            name="account_holder_name" placeholder="Account Holder Name" readonly>
+                                    </div>
+                                    <!-- Scheme -->
+                                    <div class="col-md-5">
+                                        <label>Scheme</label>
+                                    </div>
+                                    <div class="col-md-7 form-group">
+                                        <input type="text" id="scheme" class="form-control"
+                                            name="scheme" placeholder="Scheme" readonly>
+                                    </div>
+                                    <!-- Date Range Shortcuts -->
+                                    <div class="col-md-5">
+                                        <label>Date Range</label>
+                                    </div>
+                                    <div class="col-md-7 form-group">
+                                        <select class="form-control" onchange="setDateRange(this.value)">
+                                            <option value="">-- Select Range --</option>
+                                            <option value="today">Today</option>
+                                            <option value="last_week">Last Week</option>
+                                            <option value="last_month">Last Month</option>
+                                        </select>
+                                    </div>
+                                    <!-- Start Date -->
+                                    <div class="col-md-5">
+                                        <label>Start Date</label>
+                                    </div>
+                                    <div class="col-md-7 form-group">
+                                        <input type="date" id="start_date" class="form-control"
+                                            name="start_date" required>
+                                    </div>
+
+                                    <!-- End Date -->
+                                    <div class="col-md-5">
+                                        <label>End Date</label>
+                                    </div>
+                                    <div class="col-md-7 form-group">
+                                        <input type="date" id="end_date" class="form-control"
+                                            name="end_date" required>
+                                    </div>
+                                                                        
+
+                                    
+                        
+                                    <!-- Buttons -->
+                                    <div class="col-sm-12 d-flex justify-content-end">
+                                        <button type="submit" class="btn btn-success me-1 mb-1">Submit</button>
+                                        <button type="reset" class="btn btn-light-secondary me-1 mb-1" onclick="resetErrors()">Reset</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+</section>
+
+
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Wait for the DOM to load
+    document.addEventListener("DOMContentLoaded", function() {
+        setTimeout(function() {
+            const alertBox = document.getElementById('alertContainer');
+            if (alertBox) {
+                alertBox.style.display = 'none'; // You can also use alertBox.remove();
+            }
+        }, 1000); // 1000 ms = 1 second
+    });
+</script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+    const accountInput = document.getElementById('account_number');
+    if (accountInput) {
+        accountInput.addEventListener('blur', function () {
+            const accountNumber = this.value;
+
+            if (!accountNumber.startsWith("TD") && !accountNumber.startsWith("SD")) {
+                document.getElementById('account_error').classList.remove('d-none');
+                return;
+            } else {
+                document.getElementById('account_error').classList.add('d-none');
+            }
+
+            fetch(`/transactions/get-account-details/?account_number=${accountNumber}`)
+            .then(response => {
+                    if (!response.ok) throw new Error("Server error or endpoint not found");
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.error) {
+                        alert(data.error);
+                    } else {
+                        const nameField = document.getElementById('account_holder_name');
+                        const schemeField = document.getElementById('scheme');
+
+                        nameField.value = data.full_name || data.business_name || '';
+                        schemeField.value = data.scheme || '';
+                    }
+                })
+                .catch(error => {
+                    console.error("Error fetching account details:", error);
+                    const nameField = document.getElementById('account_holder_name');
+                        const schemeField = document.getElementById('scheme');
+
+                        nameField.value = '';
+                        schemeField.value = '';
+                    showAlert("Invalid Account Details",'danger');
+                });
+        });
+    }
+});
+
+</script>
+ <script>
+    function showAlert(message, type = "danger") {
+    const alertContainer = document.querySelector(".alert-container");
+
+    if (!alertContainer) {
+        console.error("No .alert-container found in the DOM.");
+        return;
+    }
+
+    const alert = document.createElement("div");
+    alert.className = `alert alert-${type} d-flex justify-content-between alert-dismissible fade show align-items-center mt-2`;
+    alert.setAttribute("role", "alert");
+
+    alert.innerHTML = `
+        <span>${message}</span>
+        <div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    `;
+
+    alertContainer.appendChild(alert);
+
+    // Optional: Auto-remove after 5 seconds
+    setTimeout(() => {
+        alert.classList.remove("show");
+        alert.classList.add("fade");
+        setTimeout(() => alert.remove(), 500);
+    }, 1000);
+}
+
+ </script>
+<!-- to get defult -->
+<script>
+    function setDateRange(value) {
+        const start = document.getElementById('start_date');
+        const end = document.getElementById('end_date');
+        const today = new Date();
+        let startDate, endDate;
+    
+        switch (value) {
+            case 'today':
+                startDate = endDate = today;
+                break;
+            case 'last_week':
+                startDate = new Date(today);
+                startDate.setDate(today.getDate() - 7);
+                endDate = today;
+                break;
+            case 'last_month':
+                startDate = new Date(today);
+                startDate.setMonth(today.getMonth() - 1);
+                endDate = today;
+                break;
+            default:
+                return;
+        }
+    
+        // Format YYYY-MM-DD
+        const formatDate = (date) => date.toISOString().split('T')[0];
+        start.value = formatDate(startDate);
+        end.value = formatDate(endDate);
+    }
+    </script>
+    <script>
+  //end date error in filter
+document.addEventListener("DOMContentLoaded", function () {
+  const startDate = document.getElementById("start_date");
+  const endDate = document.getElementById("end_date");
+  const dateError = document.getElementById("dateError");
+  const form = startDate.closest("form");
+
+  function validateDates() {
+    if (startDate.value && endDate.value && endDate.value < startDate.value) {
+      dateError.textContent = "End Date cannot be before Start Date.";
+      dateError.style.display = "block";
+      return false;
+    } else {
+      dateError.textContent = "";
+      dateError.style.display = "none";
+      return true;
+    }
+  }
+
+  // Validate on change/input
+  startDate.addEventListener("input", function () {
+    endDate.min = this.value;
+    validateDates();
+  });
+
+  endDate.addEventListener("input", validateDates);
+
+  // Validate on submit
+  form.addEventListener("submit", function (e) {
+    if (!validateDates()) {
+      e.preventDefault();
+    }
+  });
+});
+</script>
+<script src="{% static 'js/custom/add_transactions.js' %}"></script>
+    <script src="{% static 'js/custom/transaction.js' %}"></script>
+{% endblock %}

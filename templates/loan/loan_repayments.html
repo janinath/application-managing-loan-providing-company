@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Loan Repayments{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'vendors/simple-datatables/style.css' %} ">
+    <link rel="stylesheet" href="{% static 'css/custom/custom_table.css' %}">
+
+{% endblock %}
+{% block page_title %}Loan Repayments{% endblock %}
+{% block button %}<a href="{% url 'loan:make_loan_repayment' %}" class="btn btn-success"> + Loan Repayments</a>{% endblock %}
+{% block back_button %}{% endblock %}
+{% block content %}
+   
+
+
+        <section class="section" style="min-height: 75vh;">
+            <div class="card">
+                <!-- <div class="card-header">
+                    User Management
+                </div> -->
+                <div class="card-body">
+<form method="get" id="perPageForm" class="d-flex flex-wrap w-100">
+  <!-- Per page select -->
+  <div class="d-flex align-items-left me-3">
+    <label for="perPageSelect" class="me-2 mb-0"></label>
+    <select name="per_page" id="perPageSelect" class="form-select form-select-sm w-auto" onchange="this.form.submit();">
+      <option value="5" {% if request.GET.per_page == "5" %}selected{% endif %}>5</option>
+      <option value="10" {% if request.GET.per_page == "10" %}selected{% endif %}>10</option>
+      <option value="25" {% if request.GET.per_page == "25" or not request.GET.per_page %}selected{% endif %}>25</option>
+      <option value="50" {% if request.GET.per_page == "50" %}selected{% endif %}>50</option>
+    </select>
+    <span class="ms-2">Entries per page</span>
+  </div>
+
+  <!-- Search input -->
+<div class="ms-auto" style="width: 270px;">
+  <div class="input-group input-group-sm">
+    <input type="text" name="search" value="{{ request.GET.search }}" class="form-control" placeholder="Search anything..." />
+
+    {% if request.GET.search %}
+      <a href="{% url 'loan:loan_repayments' %}?start_date={{ start_date }}&end_date={{ end_date }}" class="btn btn-outline-secondary" title="Clear search">
+        ✖
+      </a>
+    {% endif %}
+  </div>
+</div>
+
+</form>
+                    <table class="table table-striped" id="table1">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Loan ID</th>
+                                <th>Account Number</th>
+                                <th>Customer Name</th>
+                                <th>Payment Date</th>
+                                <th>Amount Paid</th>
+                                <!-- <th>Status</th> -->
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for schedule in items %}
+                            <tr >
+                                <td>{{ forloop.counter }}</td>
+                                <td>{{ schedule.loan.loan_id }}</td>
+                                <td>{{ schedule.loan.account.account_number }}</td>
+                                <td>{{ schedule.loan.customer_name }}</td>
+                                <td>{{ schedule.timestamp|date:"d M Y" }}</td>
+                                <td class="clickable-row" data-href="{% url 'loan:repayment_detail' schedule.loan.id %}" style="cursor: pointer;"><span class="btn btn-outline-primary p-1">{{ schedule.total_amount_paid }}</span></td>
+                              </tr>
+                              
+                            {% endfor %}
+                        </tbody>
+                         
+                    </table>
+                    <!-- Pagination Controls -->
+<nav aria-label="Page navigation" class="mt-0">
+  <ul class="pagination justify-content-end">
+    {% if items.has_previous %}
+      <li class="page-item">
+        <a class="page-link" href="?{% if request.GET.per_page %}per_page={{ request.GET.per_page }}&{% endif %}page={{ items.previous_page_number }}" aria-label="Previous">
+          <span aria-hidden="true">&laquo;</span>
+        </a>
+      </li>
+    {% else %}
+      <li class="page-item disabled">
+        <span class="page-link">&laquo;</span>
+      </li>
+    {% endif %}
+
+    {% for num in items.paginator.page_range %}
+      {% if items.number == num %}
+        <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+      {% elif num > items.number|add:'-3' and num < items.number|add:'3' %}
+        <li class="page-item">
+          <a class="page-link" href="?{% if request.GET.per_page %}per_page={{ request.GET.per_page }}&{% endif %}page={{ num }}">{{ num }}</a>
+        </li>
+      {% endif %}
+    {% endfor %}
+
+    {% if items.has_next %}
+      <li class="page-item">
+        <a class="page-link" href="?{% if request.GET.per_page %}per_page={{ request.GET.per_page }}&{% endif %}page={{ items.next_page_number }}" aria-label="Next">
+          <span aria-hidden="true">&raquo;</span>
+        </a>
+      </li>
+    {% else %}
+      <li class="page-item disabled">
+        <span class="page-link">&raquo;</span>
+      </li>
+    {% endif %}
+  </ul>
+</nav>
+                </div>
+            </div>
+
+        </section>
+
+ 
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'vendors/simple-datatables/simple-datatables.js' %} "></script>
+<script>
+    // Simple Datatable
+    let table1 = document.querySelector('#table1');
+   let dataTable = new simpleDatatables.DataTable(table1,{
+      paging: false,  // ✅ Keep it true so {select} doesn't throw error
+  searchable: false,
+    });
+  
+  document.addEventListener("DOMContentLoaded", function () {
+    const rows = document.querySelectorAll(".clickable-row");
+    rows.forEach(row => {
+      row.addEventListener("click", function () {
+        const href = this.getAttribute("data-href");
+        if (href) {
+          window.location.href = href;
+        }
+      });
+    });
+  });
+
+
+</script>
+{% endblock %}

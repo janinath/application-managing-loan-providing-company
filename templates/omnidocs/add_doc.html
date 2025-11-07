@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Add Documents{% endblock %}
+{% block extra_css %}{% endblock %}
+{% block page_title %}Upload Files{% endblock %}
+{% block back_button %}<a href="{% url 'omnidocs:omnidocs_list' %}" type="button" class="btn btn-primary me-3" >←</a>{% endblock %}
+{% block content %}
+
+{% if messages %}
+  {% for message in messages %}
+    <div id="alertMessage" class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+      {{ message }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+  {% endfor %}
+{% endif %}
+
+
+       
+
+                 <section id="multiple-column-form">
+                    <div class="row match-height">
+                        <div class="col-12">
+                            <div class="card">
+                           
+                                <div class="card-content">
+                                    <div class="card-body">
+                                     <form class="form" method="post" enctype="multipart/form-data">
+                                            {% csrf_token %}
+                                            <div class="row">
+                                                <div class="col-md-6 col-12">
+                                                    <div class="form-group">
+                                                        <label for="document_type">Document Type</label>
+                                                        <select name="document_type" id="document_type" class="form-control" required>
+                                                            <option value="">Select Type</option>
+                                                            <option value="Transaction">Transaction</option>
+                                                            <option value="Financial">Financial</option>
+                                                            <option value="Membership">Membership</option>
+                                                            <option value="Staff">Staff</option>
+                                                            <option value="Donation">Donation</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-md-6 col-12">
+                                                    <div class="form-group">
+                                                        <label for="reference_number">Reference Number</label>
+                                                        <input type="text" name="reference_number" id="reference_number" class="form-control" required>
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-md-6 col-12">
+                                                    <div class="form-group">
+                                                        <label for="remarks">Remarks</label>
+                                                        <input type="text" name="remarks" id="remarks" class="form-control" >
+                                                        <small id="remarks_error" class="text-danger"></small>
+                                                    </div>
+                                                </div>
+
+                                                <!-- <div class="col-md-6 col-12">
+                                                    <div class="form-group">
+                                                        <label for="account_holder_name">Account Holder Name</label>
+                                                        <input type="text" id="account_holder_name" class="form-control" readonly>
+                                                    </div>
+                                                </div> -->
+
+                                               
+
+                                                <div class="col-md-6 col-12">
+                                                    <div class="form-group">
+                                                        <label for="files">Upload Documents</label>
+                                                        <input type="file" name="files" id="files" class="form-control" multiple required>
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-12 d-flex justify-content-end">
+                                                    <button type="submit" class="btn btn-success me-1 mb-1">Submit</button>
+                                                    <button type="reset" class="btn btn-light-secondary me-1 mb-1">Reset</button>
+                                                </div>
+                                            </div>
+                                        </form>
+
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </section> 
+
+
+                {% endblock %}
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const accountInput = document.getElementById("account_number");
+    const errorMsg = document.getElementById("account_number_error");
+    const nameInput = document.getElementById("account_holder_name");
+
+    accountInput.addEventListener("blur", function () {
+        const accNum = accountInput.value.trim();
+
+        // If account number is empty, clear any errors and name
+        if (accNum === "") {
+            errorMsg.textContent = "";
+            nameInput.value = "";
+            return;
+        }
+
+        // Validate prefix
+        if (!accNum.startsWith("TD") && !accNum.startsWith("SD")) {
+            errorMsg.textContent = "Account number must start with TD or SD.";
+            nameInput.value = "";
+            return;
+        }
+
+        errorMsg.textContent = "";
+
+        // Fetch name
+        fetch(`/omnidocs/get-account-holder-name/?account_number=${accNum}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    nameInput.value = data.name;
+                } else {
+                    nameInput.value = "";
+                    errorMsg.textContent = data.message;
+                }
+            })
+            .catch(error => {
+                nameInput.value = "";
+                errorMsg.textContent = "Something went wrong.";
+            });
+    });
+});
+</script>
+
+
+{% endblock %}

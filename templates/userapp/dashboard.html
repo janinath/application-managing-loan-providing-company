@@ -1,0 +1,248 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/custom/custom_table.css' %}">
+    <style>
+        .table th{
+            color:#295613 ;
+        }
+        /* tbody tr:nth-child(even) {
+  background-color: #93b0a5;
+}  */
+    </style>
+{% endblock %}
+{% block back_button %}{% endblock %}
+{% block page_title %}{% endblock %}
+{% block button %}
+
+<h5 class="font-bold">
+<img class="mb-1" src="{% static 'images/faces/1.jpg' %}" alt="Face 1" width="26px" height="26px" style="border-radius: 13px;">
+
+    {{ user.username|capfirst }}<span class="text-muted fs-6">
+                                    <!-- {% if user.is_superuser %}
+                                    Superadmin
+                                {% elif user.is_staff %}
+                                    Admin
+                                {% else %}
+                                    Guest
+                                {% endif %} -->
+                                </span></h5>
+{% endblock %}
+{% block content %}
+
+                <section class="section">
+                    <div class="row">
+                    <div class="col-6 col-lg-3 col-md-6">
+                        <div class="card">
+                            <div class="card-body px-3 py-4-5">
+                                <div class="row">
+                                     <div class="col-md-3">
+                                         <div class="stats-icon purple">
+                                            <i class="iconly-boldSwap"></i>
+                                        </div>
+                                     </div>
+                                    <div class="col-md-9">
+                                        
+                                        <h6 class="text-muted font-semibold">Transactions</h6>
+                                        <h6 class="font-extrabold mb-0">{{ thanal_trans_count }}/{{suraksha_trans_count}}</h6>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-3 col-md-6">
+                        <div class="card">
+                            <div class="card-body px-3 py-4-5">
+                                <div class="row">
+                                    <div class="col-md-3">
+                                        <div class="stats-icon green"> 
+                                            <i class="iconly-boldUpload"></i>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-9">
+                                        <h6 class="text-muted font-semibold">Deposits</h6>
+                                        <h6 class="font-extrabold mb-0">{{ thanal_depo_count }}/{{ suraksha_depo_count }}</h6>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-3 col-md-6">
+                        <div class="card">
+                            <div class="card-body px-3 py-4-5">
+                                <div class="row">
+                                    <div class="col-md-3">
+                                        <div class="stats-icon red">
+                                            <i class="iconly-boldDownload"></i>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-9">
+                                        <h6 class="text-muted font-semibold">Withdrawals</h6>
+                                        <h6 class="font-extrabold mb-0">{{ thanal_withd_count }}/{{ suraksha_withd_count }}</h6>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-3 col-md-6">
+                        <div class="card">
+                            <div class="card-body px-3 py-4-5">
+                                <div class="row">
+                                    <div class="col-md-3">
+                                        <div class="stats-icon green ">
+                                            <i class="iconly-boldWallet"></i>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-9">
+                                        <h6 class="text-muted font-semibold">Accounts</h6>
+                                        <h6 class="font-extrabold mb-0">{{ thanal_count }}/{{suraksha_count}}</h6>
+                                      
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-9 col-lg-8 col-md-7">
+                        <div class="card">
+                            <div class="card-header">
+                                <h4>Total Deposits</h4>
+                            </div>
+                            <div class="card-body">
+                                <div id="chart-profile-visit"  data-thanal="{{ thanal_monthly|safe }}" 
+                                data-suraksha="{{ suraksha_monthly|safe }}" data-labels="{{ month_labels }}">
+                            </div>
+                        </div>
+                    </div>
+                    </div>
+                    <div class="col-3 col-lg-4 col-md-5">
+                        <div class="card" >
+                    <div class="card-header">
+                        <h4>Accounts</h4>
+                    </div>
+                    <div class="card-body">
+                        <div id="chart-visitors-profile" data-thanal="{{ thanal_count }}"
+                        data-suraksha="{{ suraksha_count }}"></div>
+                    </div>
+                </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-12 ">
+                        <div class="card">
+                            <div class="card-header">
+                                <h4>Loan Repayment Analysis</h4>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive" style="overflow: hidden; outline: none;">
+                                    <table class="table table-bordered table-light table-sm mb-0 small">
+                                        <thead>
+                                            <tr class="table-success">
+                                                <th>No</th>
+                                                <th>Name</th>
+                                                <th>Account No</th>
+                                                <th>Loan Amount</th>
+                                                <th>Scheme</th>
+                                                <th>Due Date</th>
+                                                <th>Due In</th>
+                                                <th>Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% if schedules %}
+                                            {% for schedule in schedules %}
+                                            <tr>
+                                                <td>{{ forloop.counter }}</td>
+                                                <td>{{ schedule.loan.customer_name|title }}</td>
+                                                <td>{{ schedule.loan.account.account_number }}</td>
+                                                <td>{{ schedule.loan.amount }}</td>
+                                                 <td><!--
+                                                            {% if schedule.loan.account.scheme == "thanal" %}
+                                                                <span style="color: #43be68;">{{ schedule.loan.account.scheme|capfirst }}</span>
+                                                            {% elif schedule.loan.account.scheme == "suraksha" %}
+                                                                <span style="background: linear-gradient(to right, #43be68, #aee855); -webkit-background-clip: text; color: transparent; font-weight: bold;">
+                                                                {{ schedule.loan.account.scheme|capfirst }}
+                                                                </span>
+                                                            {% else %}
+                                                                {{ schedule.loan.account.scheme|capfirst }}
+                                                            {% endif %} -->
+                                                                {{ schedule.loan.account.scheme|capfirst }}
+                                                            </td>
+
+                                                
+                                                <td>{{ schedule.due_date }}</td>
+                                                <!-- <td>
+                                                    {% if schedule.due_in_days is not None %}
+                                                        {% if schedule.due_in_days >= 0 %}
+                                                        {{ schedule.due_in_days }} day{{ schedule.due_in_days|pluralize }}
+                                                        {% else %}
+                                                        Overdue by {{ schedule.due_in_days }} day{{ schedule.due_in_days|pluralize }}
+                                                        {% endif %}
+                                                    {% else %}
+                                                        N/A
+                                                    {% endif %}
+                                                    </td> -->
+                                                    <td>
+    {% if schedule.due_in_days is not None %}
+        {% if schedule.due_in_days > 5 %}
+            <span style="color: orange;">
+                {{ schedule.due_in_days }} day{{ schedule.due_in_days|pluralize }}
+            </span>
+        {% elif schedule.due_in_days >= 0 %}
+            <span style="color: red;">
+                {{ schedule.due_in_days }} day{{ schedule.due_in_days|pluralize }}
+            </span>
+        {% else %}
+            <span style="color: crimson;">
+                Overdue by {{ schedule.due_in_days }} day{{ schedule.due_in_days|pluralize }}
+            </span>
+        {% endif %}
+    {% else %}
+        N/A
+    {% endif %}
+</td>
+
+                                               <td>
+  {% if schedule.status == 'pending' %}
+    <span class="badge bg-warning">Pending</span>
+  {% elif schedule.status == 'partially_paid' %}
+    <span class="badge bg-success">Partially Paid</span>
+  {% elif schedule.status == 'delayed' %}
+    <span class="badge bg-primary">Delayed</span>
+  {% elif schedule.status == 'overdue' %}
+    <span class="badge bg-danger">Overdue</span>
+  {% elif schedule.status == 'paid' %}
+    <span class="badge bg-success">Paid</span>
+  {% else %}
+    <span class="badge bg-dark">Unknown</span>
+  {% endif %}
+</td>
+
+
+                                            </tr>
+                                            {% endfor %}
+                                            {% endif %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                    
+                </section>
+    
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'vendors/apexcharts/apexcharts.js' %}"></script>
+<script src="{% static 'js/pages/dashboard.js' %}"></script>
+<script src="{% static 'vendors/chartjs/Chart.min.js' %}"></script>
+<script src="{% static 'js/pages/ui-chartjs.js' %}"></script>
+
+{% endblock %}

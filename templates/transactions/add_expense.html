@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Add Expense{% endblock %}
+
+{% block extra_css %}
+{% endblock %}
+{% block page_title %}Add Expense / Income{% endblock %}
+{% block back_button %} <a href="{% url 'transactions:expense_tracking' %}" class="btn btn-primary me-3" >←</a>{% endblock %}
+{% block content %}
+{% if messages %}
+    <div class="container mt-3">
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+
+
+               
+
+
+               <section id="multiple-column-form">
+    <div class="row match-height">
+        <div class="col-12">
+            <div class="card">
+           
+                <div class="card-content">
+                   
+
+                    <div class="card-body">
+                        <form class="form" method="post">
+                            {% csrf_token %}
+                            <div class="row">
+
+                                <!-- <div class="col-md-6 col-12">
+                                    <div class="form-group">
+                                        <label>Date</label>
+                                        <input type="date" name="date" class="form-control" required>
+                                    </div>
+                                </div> -->
+
+                                <div class="col-md-6 col-12">
+                                    <div class="form-group">
+                                        <label>Category</label>
+                                        <select name="expense_category" id="expense_category" class="form-control" required>
+                                            <option value="">-- Select --</option>
+                                            <option value="Donation">Donation</option>
+                                            <option value="Office Expense">Office Expense</option>
+                                            <option value="Salary">Salary</option>
+                                            <option value="System Maintenance">System Maintenance</option>
+                                            <option value="Miscellaneous Income">Miscellaneous Income</option>
+                                            <option value="Miscellaneous Payment">Miscellaneous Payment</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6 col-12" id="account_number_div" style="display: none;">
+                                    <div class="form-group">
+                                        <label>Account Number</label>
+                                        <input type="text" name="account_number" id="account_number" class="form-control">
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6 col-12" id="account_holder_div" style="display: none;">
+                                    <div class="form-group">
+                                        <label>Account Holder Name</label>
+                                        <input type="text" name="account_holder" id="account_holder" class="form-control" readonly>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-12">
+                                    <div class="form-group">
+                                        <label>Date</label>
+                                        <input type="date" name="date" id="date" class="form-control"  placeholder="Enter Date" max="{{ today }}">
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6 col-12">
+                                    <div class="form-group">
+                                        <label>Amount</label>
+                                        <input type="text" name="amount" id="amount" class="form-control" required placeholder="Enter amount ">
+                                    </div>
+                                </div>
+
+                                <div class="col-12">
+                                    <div class="form-group">
+                                        <label>Description</label>
+                                        <textarea name="description" class="form-control" rows="3"></textarea>
+                                    </div>
+                                </div>
+
+                                <div class="col-12 d-flex justify-content-end">
+                                    <button type="submit" class="btn btn-success me-1 mb-1">Submit</button>
+                                    <button type="reset" class="btn btn-light-secondary me-1 mb-1">Reset</button>
+                                </div>
+
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+
+
+{% endblock %}
+{% block extra_js %}
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<!-- <script>
+  $(document).ready(function() {
+    $('#expense_category').on('change', function () {
+        const value = $(this).val();
+        const show = value === 'Donation';
+        if (show) {
+            $('#account_number_div').show();
+            $('#account_holder_div').show();
+        } else {
+            $('#account_number_div').hide();
+            $('#account_holder_div').hide();
+        }
+    });
+
+    $('#account_number').on('keyup', function() {
+        var accountNumber = $(this).val().trim();
+        if (accountNumber.length > 5) {
+            $.ajax({
+                url: '/transactions/get-account-holder/',
+                data: {
+                    'account_number': accountNumber
+                },
+                dataType: 'json',
+                success: function(data) {
+                    console.log("Fetched name:", data.name);
+                    if (data.name) {
+                        $('#account_holder').val(data.name);
+                        $('#account_holder_div').show();
+                    } else {
+                        $('#account_holder').val('');
+                        $('#account_holder_div').hide();
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error("AJAX Error:", error);
+                    $('#account_holder').val('');
+                    $('#account_holder_div').hide();
+                }
+            });
+        } else {
+            $('#account_holder').val('');
+            $('#account_holder_div').hide();
+        }
+    });
+});
+
+</script> -->
+
+
+
+<script>
+
+document.getElementById("amount").addEventListener("input", function () {
+    let value = this.value;
+
+    // Remove invalid characters (anything except digits and ".")
+    value = value.replace(/[^0-9.]/g, '');
+
+    // Allow only one decimal point
+    const parts = value.split('.');
+    const beforeDecimal = parts[0].slice(0, 8); // max 8 digits before decimal
+    const afterDecimal = parts[1] ? parts[1].slice(0, 2) : '';
+
+    if (parts.length > 1) {
+        this.value = beforeDecimal + '.' + afterDecimal;
+    } else {
+        this.value = beforeDecimal;
+    }
+});
+
+$(document).ready(function() {
+    $('#account_number').on('keyup', function() {
+        var accountNumber = $(this).val().trim();
+        if (accountNumber.length > 5) {
+            $.ajax({
+                url: '/transactions/get-account-holder/',
+                data: {
+                    'account_number': accountNumber
+                },
+                dataType: 'json',
+                success: function(data) {
+                    console.log("Fetched name:", data.name);
+                    if (data.name) {
+                        $('#account_holder').val(data.name);
+                        $('#account_holder_div').show();
+                    } else {
+                        $('#account_holder').val('');
+                        $('#account_holder_div').hide();
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error("AJAX Error:", error);
+                    $('#account_holder').val('');
+                    $('#account_holder_div').hide();
+                }
+            });
+        } else {
+            $('#account_holder').val('');
+            $('#account_holder_div').hide();
+        }
+    });
+});
+</script>
+{% endblock %}

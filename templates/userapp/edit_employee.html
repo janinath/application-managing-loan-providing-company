@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Edit Employee{% endblock %}
+
+{% block page_title %}Edit Employee{% endblock %}
+
+{% block back_button %}
+    <a href="{% url 'userapp:employee' %}" class="btn btn-primary">←</a>
+{% endblock %}
+{% block content %}
+<section id="multiple-column-form" style="min-height: 79vh;">
+    <div class="row match-height">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-content">
+                    <div class="card-body">
+                        <form class="form" method="post" onsubmit="return validateForm();">
+                            {% csrf_token %}
+                            <div class="row">
+
+                                <!-- User ID -->
+                                <div class="col-md-6 col-12">
+                                    <div class="form-group">
+                                        <label for="user_id">User ID</label>
+                                        <input type="text" id="user_id" class="form-control"
+                                            placeholder="User ID" name="user_id"
+                                            value="{{ employee.user.username|default_if_none:'' }}" readonly>
+                                        <p class="text-danger" id="userIdError"></p>
+                                    </div>
+                                </div>
+
+                                <!-- Name -->
+                                <div class="col-md-6 col-12">
+                                    <div class="form-group">
+                                        <label for="first_name">Name</label>
+                                        <input type="text" id="first_name" class="form-control"
+                                            placeholder="Full Name" name="name" required
+                                            value="{{ employee.name }}">
+                                        <p class="text-danger" id="firstNameError"></p>
+                                    </div>
+                                </div>
+
+                                <!-- Designation -->
+                                <div class="col-md-6 col-12">
+                                    <div class="form-group">
+                                        <label for="designation">Designation</label>
+                                        <input type="text" id="designation" class="form-control"
+                                            placeholder="Designation" name="designation" required
+                                            value="{{ employee.designation }}">
+                                    </div>
+                                </div>
+
+                                <!-- Monthly Salary -->
+                                <div class="col-md-6 col-12">
+                                    <div class="form-group">
+                                        <label for="monthly_salary">Monthly Salary</label>
+                                        <input type="number" step="0.01" id="monthly_salary" class="form-control"
+                                            name="monthly_salary" placeholder="Monthly Salary" required
+                                            value="{{ employee.monthly_salary }}">
+                                    </div>
+                                </div>
+
+                                <!-- Whatsapp Number -->
+                                <div class="col-md-6 col-12">
+                                    <div class="form-group">
+                                        <label for="whatsapp_number">Whatsapp Number</label>
+                                        <input type="text" id="whatsapp_number" class="form-control"
+                                            name="whatsapp_number" placeholder="Whatsapp Number" required
+                                            value="{{ employee.whatsapp_number }}">
+                                        <p class="text-danger" id="whatsappNumberError"></p>
+                                    </div>
+                                </div>
+
+                                <!-- Thanal Account Number -->
+                                <div class="col-md-6 col-12">
+                                    <div class="form-group">
+                                        <label for="account_number">Thanal Account Number</label>
+                                        <input type="text" id="account_number" class="form-control"
+                                            name="account_number" placeholder="Account Number"
+                                            value="{{ employee.thanal_account.account_number }}">
+                                        <p class="text-danger" id="accountNumberError"></p>
+                                    </div>
+                                </div>
+
+                                <!-- Job Started Date -->
+                                <div class="col-md-6 col-12">
+                                    <div class="form-group">
+                                        <label for="job_started_date">Job Started Date</label>
+                                        <input type="date" id="job_started_date" class="form-control"
+                                            name="job_started_date"
+                                            value="{{ employee.job_started_date|date:'Y-m-d' }}">
+                                    </div>
+                                </div>
+                                <input type="text" id="employee_id" name="employee_id" value="{{ employee.id }}" hidden>
+
+                                <!-- Submit Button -->
+                                <div class="col-12 d-flex justify-content-end">
+                                    <button type="submit" class="btn btn-primary me-1 mb-1">Update</button>
+                                    <a href="{% url 'userapp:employee' %}" class="btn btn-secondary me-1 mb-1">Cancel</a>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function validateForm() {
+    let isValid = true;
+
+    // Name validation
+    const name = document.getElementById("first_name").value;
+    const nameError = document.getElementById("firstNameError");
+    const nameRegex = /^[A-Za-z.\s]+$/;
+    if (!name || !nameRegex.test(name)) {
+        nameError.textContent = "Enter a valid name (letters, spaces, dot only)";
+        isValid = false;
+    } else {
+        nameError.textContent = "";
+    }
+
+    // Designation
+    const designation = document.getElementById("designation").value;
+    if (!designation) {
+        alert("Designation is required");
+        isValid = false;
+    }
+
+    // Monthly Salary
+    const salary = document.getElementById("monthly_salary").value;
+    if (!salary) {
+        alert("Monthly salary is required");
+        isValid = false;
+    }
+
+    // Whatsapp number validation
+    const whatsapp = document.getElementById("whatsapp_number").value;
+    const whatsappError = document.getElementById("whatsappNumberError");
+    const indianPhoneRegex = /^[6-9]\d{9}$/;
+    if (!indianPhoneRegex.test(whatsapp)) {
+        whatsappError.textContent = "Enter a valid 10-digit Indian mobile number.";
+        isValid = false;
+    } else {
+        whatsappError.textContent = "";
+    }
+
+    // Job started date
+    const jobStartDate = document.getElementById("job_started_date").value;
+    if (!jobStartDate) {
+        alert("Job started date is required");
+        isValid = false;
+    }
+
+    return isValid;
+}
+
+// Assuming you have employee_id in a template variable
+const employeeId = "{{ employee.id }}";
+
+// Real-time AJAX validation for user_id
+document.getElementById("user_id").addEventListener("input", function () {
+    const userId = this.value;
+    fetch(`/validate-user-id-edit/?user_id=${userId}&employee_id=${employeeId}`)
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById("userIdError").textContent = data.valid ? "" : data.message;
+        });
+});
+
+// Real-time AJAX validation for account_number
+document.getElementById("account_number").addEventListener("input", function () {
+    const accountNumber = this.value;
+    fetch(`/validate-account-number-edit/?account_number=${accountNumber}&employee_id=${employeeId}`)
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById("accountNumberError").textContent = data.valid ? "" : data.message;
+        });
+});
+
+</script>
+{% endblock %}

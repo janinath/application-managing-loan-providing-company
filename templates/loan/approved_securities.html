@@ -1,0 +1,361 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Security Details00000-{{security_type}}{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="assets/vendors/choices.js/choices.min.css" />
+
+{% endblock %}
+
+{% block content %}
+<section id="basic-vertical-layouts basic-choices">
+                    <div class="row match-height">
+                        <div class="col-md-6 col-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h4 class="card-title">Loan Security Details</h4>
+                                </div>
+                                <div class="card-content">
+                                    <div class="card-body">
+                                     
+                                        {% if security_type == "gold" %}
+                                       <form class="form form-vertical" id="gold-form" method="post">
+                                        {% csrf_token %}    
+                                        <div class="form-body">
+                                                <div class="row">
+                                                    <!-- Security Type (Read-only) -->
+                                                    <div class="col-12">
+                                                        <div class="form-group">
+                                                            <label for="security-type">Security Type</label>
+                                                            <input type="text" id="security-type" class="form-control" name="security_type" value="{{security_type|capfirst}}" readonly>
+                                                        </div>
+                                                    </div>
+
+                                                    <!-- Gold Item Type -->
+                                                    <div class="col-12">
+                                                        <div class="form-group">
+                                                            <label for="item-type">Item</label>
+                                                            <select id="item-type" class="form-select" name="item_type" onchange="handleItemChange(this)">
+                                                                <option value="{{gold_security.item_type|capfirst}}">{{ gold_security.item_type|capfirst }}</option readonly>
+                                                                <!-- {% for value, label in gold_types %}
+                                                                    <option value="{{ value }}">{{ label }}</option>
+                                                                {% endfor %} -->
+                                                            </select>
+                                                        </div>
+                                                    </div>
+
+                                                    <!-- Description (only visible if 'other' is selected) -->
+                                                    <div class="col-12" id="description-group" style="display: none;">
+                                                        <div class="form-group">
+                                                            <label for="description">Description</label>
+                                                            <input type="text" id="description" class="form-control" name="description" placeholder="Please specify the item" value="{{ gold_security.custom_item_name|title }}" readonly>
+                                                        </div>
+                                                    </div>
+
+                                                    <!-- Quantity -->
+                                                    <div class="col-12">
+                                                        <div class="form-group">
+                                                            <label for="quantity">Quantity</label>
+                                                            <input type="number" id="quantity" class="form-control" name="quantity" placeholder="Quantity" value="{{ gold_security.quantity }}" readonly>
+                                                        </div>
+                                                    </div>
+
+                                                    <!-- Total Weight -->
+                                                    <div class="col-12">
+                                                        <div class="form-group">
+                                                            <label for="total_weight">Total Weight (grams)</label>
+                                                            <input type="number" id="total_weight" class="form-control" name="total_weight" step="0.01" placeholder="Total Weight" value="{{ gold_security.total_weight }}" readonly>
+                                                        </div>
+                                                    </div>
+
+                                                    <!-- Submit Buttons -->
+                                                    <div class="col-12 d-flex justify-content-end">
+                                                        <span class="badge bg-success me-1 mb-1">Approved Loan</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </form>
+                                      
+                                        {% elif security_type == "property" %}
+                                        <form class="form form-vertical" id="gold-form" method="post">
+                                            {% csrf_token %} 
+                                            <div class="form-body">
+                                                <div class="row">
+                                                    <!-- Security Type (Read-only) -->
+                                                    <div class="col-12">
+                                                        <div class="form-group">
+                                                            <label for="security-type">Security Type</label>
+                                                            <input type="text" id="security-type" class="form-control" name="security_type" value="{{security_type|capfirst}}" readonly>
+                                                        </div>
+                                                    </div>
+
+                                                    
+
+                                                    
+
+                                                    <!-- Document Name -->
+                                                    <div class="col-12">
+                                                        <div class="form-group">
+                                                            <label for="doc">Document Name</label>
+                                                            <input type="text" id="doc_name" class="form-control" name="doc_name" placeholder="Document Name" value="{{ land_security.document_name|title }}" readonly>
+                                                        </div>
+                                                    </div>
+
+                                                    <!-- Document number -->
+                                                    <div class="col-12">
+                                                        <div class="form-group">
+                                                            <label for="total_weight">Document number</label>
+                                                            <input type="text" id="doc_number" class="form-control" name="doc_number" placeholder="Document number" value="{{ land_security.document_number }}" readonly>
+                                                        </div>
+                                                    </div>
+
+                                                    <!-- Land Details -->
+                                                    <div class="col-12">
+                                                        <div class="form-group">
+                                                            <label for="total_weight">Land Details</label>
+                                                            <input type="text" id="land_details" class="form-control" name="land_details" placeholder="Land Details" value="{{ land_security.land_details }}" readonly>
+                                                        </div>
+                                                    </div>
+
+                                                    <!-- Submit Buttons -->
+                                                    <div class="col-12 d-flex justify-content-end">
+                                                        <span class="badge bg-success me-1 mb-1">Approved Loan</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </form>
+                                     
+                                        {% elif security_type == "vehicle" %}
+                                         <form class="form form-vertical" id="gold-form" >
+                                            {% csrf_token %} 
+                                            <div class="form-body">
+                                                <div class="row">
+                                                    <!-- Security Type (Read-only) -->
+                                                    <div class="col-12">
+                                                        <div class="form-group">
+                                                            <label for="security-type">Security Type</label>
+                                                            <input type="text" id="security-type" class="form-control" name="security_type" value="{{security_type|capfirst}}" readonly>
+                                                        </div>
+                                                    </div>
+
+                                                    
+
+                                                    
+
+                                                    <!-- RC Number -->
+                                                    <div class="col-12">
+                                                        <div class="form-group">
+                                                            <label for="doc">RC Number</label>
+                                                            <input type="text" id="rc_num" class="form-control" name="rc_num" placeholder="RC Number" value="{{ vehicle_security.rc_number }}" readonly>
+                                                        </div>
+                                                    </div>
+
+                                                    <!-- Registration number -->
+                                                    <div class="col-12">
+                                                        <div class="form-group">
+                                                            <label for="total_weight">Registration Number</label>
+                                                            <input type="text" id="reg_number" class="form-control" name="reg_number" placeholder="Registration Number" value="{{ vehicle_security.registration_number }}" readonly>
+                                                        </div>
+                                                    </div>
+
+                                                    <!-- Model -->
+                                                    <div class="col-12">
+                                                        <div class="form-group">
+                                                            <label for="total_weight">Model</label>
+                                                            <input type="text" id="model" class="form-control" name="model" placeholder="Model" value="{{ vehicle_security.model }}" readonly>
+                                                        </div>
+                                                    </div>
+
+                                                     <!-- Year -->
+                                                    <div class="col-12">
+                                                        <div class="form-group">
+                                                            <label for="total_weight">Year</label>
+                                                            <input type="text" id="year" class="form-control" name="year" placeholder="Year" value="{{ vehicle_security.year }}" readonly>
+                                                        </div>
+                                                    </div>
+
+                                                    <!-- Submit Buttons -->
+                                                    <div class="col-12 d-flex justify-content-end">
+                                                        <span class="badge bg-success me-1 mb-1">Approved Loan</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </form>
+                                       
+                                        {% elif security_type == 'other' %}
+                                        <form class="form form-vertical" id="gold-form">
+                                            {% csrf_token %} 
+                                            <div class="form-body">
+                                                <div class="row">
+                                                    <!-- Security Type (Read-only) -->
+                                                    <div class="col-12">
+                                                        <div class="form-group">
+                                                            <label for="security-type">Security Type</label>
+                                                            <input type="text" id="security-type" class="form-control" name="security_type" value="{{security_type|capfirst}}" readonly>
+                                                        </div>
+                                                    </div>
+
+                                                    
+
+                                                    
+
+                                                    <!-- Description -->
+                                                    <div class="col-12">
+                                                        <div class="form-group">
+                                                            <label for="doc">Description</label>
+                                                            <input type="text" id="des" class="form-control" name="des" placeholder="Description" value="{{ other_security.description }}" readonly>
+                                                        </div>
+                                                    </div>
+
+                                                   
+
+                                                 
+
+                                                   
+                                                    
+
+                                                    <!-- Submit Buttons -->
+                                                    <div class="col-12 d-flex justify-content-end">
+                                                        <span class="badge bg-success me-1 mb-1">Approved Loan</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </form>
+                                        {% else %}
+                                        <p class="text-danger">Invalid security type.</p>
+                                        {% endif %}
+                                        
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h4 class="card-title">Loan Application Details</h4>
+                                </div>
+                                <div class="card-content">
+                                    <div class="card-body">
+                                        <form class="form form-vertical">
+                                            <div class="form-body">
+                                                <div class="row">
+                                                    <div class="col-12">
+                                                        <div class="form-group">
+                                                            <label for="first-name-icon">Loan Security ID</label>
+                                                            <div class="position-relative">
+                                                                <input type="text" class="form-control"
+                                                                    placeholder=""
+                                                                    id="first-name-icon" value="{{loan_security_id}}" readonly>
+                                                                <div class="form-control-icon">
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-12">
+                                                        <div class="form-group">
+                                                            <label for="first-name-icon">Loan ID</label>
+                                                            <div class="position-relative">
+                                                                <input type="text" class="form-control"
+                                                                    placeholder=""
+                                                                    id="first-name-icon" value="{{security.loan.loan_id}}" readonly>
+                                                                <div class="form-control-icon">
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-12">
+
+                                                        <div class="form-group">
+                                                            <label for="email-id-icon">Customer Name</label>
+                                                            <div class="position-relative">
+                                                                <input type="text" class="form-control"
+                                                                    placeholder="" id="email-id-icon" value="{{ security.loan.customer_name|title }}" readonly>
+                                                                <div class="form-control-icon">
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-12">
+                                                        <div class="form-group">
+                                                            <label for="mobile-id-icon">Loan Amount</label>
+                                                            <div class="position-relative">
+                                                                <input type="text" class="form-control"
+                                                                    placeholder="" id="mobile-id-icon" value=" {{ security.loan.amount }}" readonly>
+                                                                <div class="form-control-icon">
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-12">
+                                                        <div class="form-group">
+                                                            <label for="password-id-icon">Loan Scheme</label>
+                                                            <div class="position-relative">
+                                                                <input type="text" class="form-control"
+                                                                    placeholder="" id="password-id-icon" value="{{ security.loan.scheme|title }}" readonly>
+                                                                <div class="form-control-icon">
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                  
+                                                   
+                                                    
+                                                </div>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function handleItemChange(select) {
+    const descGroup = document.getElementById("description-group");
+    if (select.value === "other") {
+        descGroup.style.display = "block";
+    } else {
+        descGroup.style.display = "none";
+        document.getElementById("description").value = ""; // Clear old value
+    }
+}
+
+function validateForm() {
+    const itemType = document.getElementById("item-type").value;
+    const description = document.getElementById("description").value.trim();
+    const quantity = parseInt(document.getElementById("quantity").value);
+    const totalWeight = parseFloat(document.getElementById("total_weight").value);
+
+    // 1. Item Type must be selected
+    if (!itemType) {
+        alert("Please select a gold item type.");
+        return false;
+    }
+
+    // 2. If 'other' is selected, description is required
+    if (itemType === "other" && !description) {
+        alert("Please specify the item in the description.");
+        return false;
+    }
+
+    // 3. Quantity must be a positive number
+    if (isNaN(quantity) || quantity <= 0) {
+        alert("Quantity must be a positive number.");
+        return false;
+    }
+
+    // 4. Total Weight must be a positive number
+    if (isNaN(totalWeight) || totalWeight <= 0) {
+        alert("Total weight must be a positive number.");
+        return false;
+    }
+
+    return true;
+}
+</script>
+
+{% endblock %}

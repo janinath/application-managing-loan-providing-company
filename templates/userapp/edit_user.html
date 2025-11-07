@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Add Users{% endblock %}
+
+{% block extra_css %}
+{% endblock %}
+{% block page_title %}Edit Users{% endblock %}
+{% block back_button %} <a href="{% url 'userapp:manage_users' %}" class="btn btn-primary me-3" onclick="history.back()">←</a>{% endblock %}
+
+{% block content %}
+               
+
+              
+
+                <section id="multiple-column-form" style="min-height: 79vh;">
+                    <div class="row match-height">
+                        <div class="col-12">
+                            <div class="card">
+                                <!-- <div class="card-header">
+                                    <h4 class="card-title">Multiple Column</h4>
+                                </div> -->
+                                <div class="card-content">
+                                    <div class="card-body">
+                                        <form class="form" method="post" onsubmit="return validateForm();">
+                                            {% csrf_token %}
+                                            <div class="row">
+                                                <div class="col-md-6 col-12">
+                                                    <div class="form-group">
+                                                        <label for="first-name-column">First Name</label>
+                                                        <input type="text" id="first_name" class="form-control"
+                                                            placeholder="First Name" name="first_name" value="{{user.first_name}}" required>
+                                                            <p class="text-danger" id="firstNameError"></p>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6 col-12">
+                                                    <div class="form-group">
+                                                        <label for="last-name-column">Last Name</label>
+                                                        <input type="text" id="last_name" class="form-control"
+                                                            placeholder="Last Name" name="last_name" value="{{user.last_name}}" required>
+                                                            <p class="text-danger" id="lastNameError"></p>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6 col-12">
+                                                    <div class="form-group">
+                                                        <label for="city-column">Date of Birth</label>
+                                                        <input type="date" id="dob" class="form-control"
+                                                            placeholder="Date of Birth" name="dob" value="{{ user.dob|date:'Y-m-d' }}" required>
+                                                            <p class="text-danger" id="dobError"></p>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6 col-12 d-none">
+                                                    <div class="form-group">
+                                                        <label for="country-floating">Account Number</label>
+                                                        <input type="text" id="account_number" class="form-control"
+                                                            name="account_number" placeholder="Account Number" value="{{user.account_number}}" >
+                                                            <p class="text-danger" id="accountNumberError"></p>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6 col-12">
+                                                    <div class="form-group">
+                                                        <label for="company-column">Whatsapp Number</label>
+                                                        <input type="text" id="whatsapp_number" class="form-control"
+                                                            name="whatsapp_number" placeholder="Whatsapp Number" value="{{user.wapp_number}}" required> 
+                                                            <p class="text-danger" id="whatsappNumberError"></p>
+                                                    </div>
+                                                </div>
+                                               
+                                                
+                                                <div class="col-12 d-flex justify-content-end">
+                                                    <button type="submit"
+                                                        class="btn btn-success me-1 mb-1">Submit</button>
+                                                    <button type="reset"
+                                                        class="btn btn-light-secondary me-1 mb-1">Reset</button>
+                                                </div>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+<!-- Error message -->
+{% if messages %}
+<div class="alert-container">
+    {% for message in messages %}
+        <div class="alert alert-danger d-flex justify-content-between align-items-center">
+            <span>{{ message }}</span>
+            <div>
+                
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}
+{% block extra_js %}
+
+<script src="{% static 'js/custom/add_user_validation.js' %}"></script>
+<script>
+    //block mob >10
+document.getElementById("whatsapp_number").addEventListener("input", function () {
+    this.value = this.value.replace(/\D/g, '').slice(0, 10); // Allow only digits, max 10
+});
+
+//block year >4
+   document.getElementById('dob').addEventListener('input', function () {
+    let parts = this.value.split('-');
+    if (parts[0] && parts[0].length > 4) {
+      parts[0] = parts[0].slice(0, 4); // Keep only first 4 digits of year
+      this.value = parts.join('-');    // Re-assign trimmed value
+    }
+  });
+
+
+document.addEventListener("DOMContentLoaded", () => {
+    const namePattern = /^[A-Za-z\s]+$/;
+    const phonePattern = /^[6-9]\d{9}$/;
+    const numberPattern = /^\d+$/;
+
+    const firstNameInput = document.getElementById("first_name");
+    const lastNameInput = document.getElementById("last_name");
+    const dobInput = document.getElementById("dob");
+    const accountInput = document.getElementById("account_number");
+    const whatsappInput = document.getElementById("whatsapp_number");
+
+    // First Name
+    firstNameInput.addEventListener("input", () => {
+        const val = firstNameInput.value.trim();
+        document.getElementById("firstNameError").innerText =
+            namePattern.test(val) ? "" : "Only letters and spaces allowed.";
+    });
+
+    // Last Name
+    lastNameInput.addEventListener("input", () => {
+        const val = lastNameInput.value.trim();
+        document.getElementById("lastNameError").innerText =
+            namePattern.test(val) ? "" : "Only letters and spaces allowed.";
+    });
+
+    // Date of Birth
+    dobInput.addEventListener("change", () => {
+        const val = dobInput.value.trim();
+        const errorEl = document.getElementById("dobError");
+
+        if (!val) {
+            errorEl.innerText = "Date of Birth is required.";
+            return;
+        }
+
+        const dob = new Date(val);
+        const today = new Date();
+        let age = today.getFullYear() - dob.getFullYear();
+        const m = today.getMonth() - dob.getMonth();
+        if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) {
+            age--;
+        }
+
+        errorEl.innerText = age < 18 ? "You must be at least 18 years old." : "";
+    });
+
+    // WhatsApp Number
+    whatsappInput.addEventListener("input", () => {
+        const val = whatsappInput.value.trim();
+        document.getElementById("whatsappNumberError").innerText =
+            phonePattern.test(val) ? "" : "Enter a valid 10-digit Indian phone number.";
+    });
+       document.getElementById("whatsapp_number").addEventListener("keypress", function (e) {
+    if (!/[0-9]/.test(e.key)) {
+        e.preventDefault();
+    }
+});
+    // Account Number (optional check: numeric and at least 8 digits)
+    accountInput.addEventListener("input", () => {
+        const val = accountInput.value.trim();
+        const errorEl = document.getElementById("accountNumberError");
+        if (val === "") {
+            errorEl.innerText = "";
+        } else if (!numberPattern.test(val) || val.length < 8) {
+            errorEl.innerText = "Enter a valid account number (minimum 8 digits).";
+        } else {
+            errorEl.innerText = "";
+        }
+    });
+});
+
+</script>
+
+
+{% endblock %}

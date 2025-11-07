@@ -1,0 +1,453 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Omnidocs{% endblock %}
+{% block extra_css %}
+<!-- <link href="https://unpkg.com/filepond/dist/filepond.css" rel="stylesheet">
+<link href="https://unpkg.com/filepond-plugin-image-preview/dist/filepond-plugin-image-preview.css" rel="stylesheet"> -->
+<link rel="stylesheet" href="{% static 'vendors/simple-datatables/style.css' %} ">
+    <link rel="stylesheet" href="{% static 'css/custom/custom_table.css' %}">
+
+{% endblock %}
+{% block page_title %}Documents{% endblock %}
+{% block back_button %}{% endblock %}
+{% block button %}
+<!-- Filter Button -->
+<button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#filterModal">
+    <i class="bi bi-funnel-fill"></i> Filter
+</button>
+{% endblock %}
+{% block content %}
+       
+   
+              
+
+          
+                <!-- Hoverable rows start -->
+                <section class="section" style="min-height: 75vh;">
+                    <div class="row" id="table-hover-row">
+                        <div class="col-12">
+                            <div class="card">
+                             
+                                <div class="card-body">
+<form method="get" id="perPageForm" class="d-flex flex-wrap w-100">
+  <!-- Per page select -->
+  <div class="d-flex align-items-left me-3">
+    <label for="perPageSelect" class="me-2 mb-0"></label>
+    <select name="per_page" id="perPageSelect" class="form-select form-select-sm w-auto" onchange="this.form.submit();">
+      <option value="5" {% if request.GET.per_page == "5" %}selected{% endif %}>5</option>
+      <option value="10" {% if request.GET.per_page == "10" %}selected{% endif %}>10</option>
+      <option value="25" {% if request.GET.per_page == "25" or not request.GET.per_page %}selected{% endif %}>25</option>
+      <option value="50" {% if request.GET.per_page == "50" %}selected{% endif %}>50</option>
+    </select>
+    <span class="ms-2">Entries per page</span>
+  </div>
+
+  <!-- Search input -->
+<div class="ms-auto" style="width: 270px;">
+  <div class="input-group input-group-sm">
+    <input type="text" name="search" value="{{ request.GET.search }}" class="form-control" placeholder="Search anything..." />
+
+    {% if request.GET.search %}
+      <a href="{% url 'omnidocs:omnidocs_list' %}?start_date={{ start_date }}&end_date={{ end_date }}" class="btn btn-outline-secondary" title="Clear search">
+        ✖
+      </a>
+    {% endif %}
+  </div>
+</div>
+
+</form>
+                                    <!-- <div class="card-body">
+                                        <p>Add <code class="highlighter-rouge">.table-hover</code> to enable a hover
+                                            state on table
+                                            rows
+                                            within a
+                                            <code class="highlighter-rouge">&lt;tbody&gt;</code>.
+                                        </p>
+                                    </div> -->
+                                    <!-- table hover -->
+                                    <div class="table-responsive">
+                                        <table class="table table-hover mb-0" id="table1">
+                                            <thead>
+                                                <tr>
+                                                    <th>No</th>
+                                                    <th>Date Added</th>
+                                                    <th>Document Type</th>
+                                                    <th>Reference Number</th>
+                                                    <th>Remarks</th>
+                                                    <th>View Details</th>
+                                                    <th></th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+    {% for doc in items %}
+    <tr>
+        <td>{{ forloop.counter }}</td>
+        <td>{{ doc.date_added }}</td>
+        <td>{{ doc.document_type }}</td>
+        <td>{{ doc.reference_number }}</td>
+        <td>{{ doc.remarks }}</td>
+        <!-- <td>
+            {% if doc.thanl %}
+                Thanl: {{ doc.thanl.name }}
+            {% elif doc.suraksha %}
+                Suraksha: {{ doc.suraksha.name }}
+            {% else %}
+                
+            {% endif %}
+        </td> -->
+        <td>
+            <a href="{% url 'omnidocs:doc_details' doc.pk %}" class="btn btn-sm btn-primary">View</a>
+        </td>
+        <td>
+         <button type="button" class="btn btn-danger p-1" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal{{ doc.id }}"><i class="bi bi-trash"></i></button>
+
+        </td>
+        <!-- Modal -->
+<div class="modal fade" id="confirmDeleteModal{{ doc.id }}" tabindex="-1" aria-labelledby="confirmDeleteLabel{{ doc.id }}" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="confirmDeleteLabel{{ doc.id }}">Confirm Deletion</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                Are you sure you want to Delete this Document Details?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <a href="{% url 'omnidocs:delete_doc' doc.id %}" class="btn btn-danger">Delete</a>
+            </div>
+        </div>
+    </div>
+</div>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="6" class="text-center">No documents found.</td>
+    </tr>
+    
+    {% endfor %}
+
+</tbody>
+
+                                        </table>
+                                        <!-- Pagination Controls -->
+<nav aria-label="Page navigation" class="mt-0">
+  <ul class="pagination justify-content-end">
+    {% if items.has_previous %}
+      <li class="page-item">
+        <a class="page-link" href="?{% if request.GET.per_page %}per_page={{ request.GET.per_page }}&{% endif %}page={{ items.previous_page_number }}" aria-label="Previous">
+          <span aria-hidden="true">&laquo;</span>
+        </a>
+      </li>
+    {% else %}
+      <li class="page-item disabled">
+        <span class="page-link">&laquo;</span>
+      </li>
+    {% endif %}
+
+    {% for num in items.paginator.page_range %}
+      {% if items.number == num %}
+        <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+      {% elif num > items.number|add:'-3' and num < items.number|add:'3' %}
+        <li class="page-item">
+          <a class="page-link" href="?{% if request.GET.per_page %}per_page={{ request.GET.per_page }}&{% endif %}page={{ num }}">{{ num }}</a>
+        </li>
+      {% endif %}
+    {% endfor %}
+
+    {% if items.has_next %}
+      <li class="page-item">
+        <a class="page-link" href="?{% if request.GET.per_page %}per_page={{ request.GET.per_page }}&{% endif %}page={{ items.next_page_number }}" aria-label="Next">
+          <span aria-hidden="true">&raquo;</span>
+        </a>
+      </li>
+    {% else %}
+      <li class="page-item disabled">
+        <span class="page-link">&raquo;</span>
+      </li>
+    {% endif %}
+  </ul>
+</nav>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                <!-- Hoverable rows end -->
+
+     
+
+        
+<!-- Filter Modal -->
+<div class="modal fade" id="filterModal" tabindex="-1" aria-labelledby="filterModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <form method="get">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="filterModalLabel">Filter Transactions</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="start_date" class="form-label">Start Date</label>
+            <input type="date" class="form-control" id="start_date" name="start_date" value="{{start_date}}" required>
+          </div>
+          <div class="mb-3">
+            <label for="end_date" class="form-label">End Date</label>
+            <input type="date" class="form-control" id="end_date" name="end_date" value="{{end_date}}" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <a href="{% url 'transactions:expense_tracking' %}" class="btn btn-secondary">Remove Filter</a>
+          <button type="submit" class="btn btn-primary">Apply Filter</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+
+<script>
+  //end date error in filter
+document.addEventListener("DOMContentLoaded", function () {
+  const startDate = document.getElementById("start_date");
+  const endDate = document.getElementById("end_date");
+  const dateError = document.getElementById("dateError");
+  const form = startDate.closest("form");
+
+  function validateDates() {
+    if (startDate.value && endDate.value && endDate.value < startDate.value) {
+      dateError.textContent = "End Date cannot be before Start Date.";
+      dateError.style.display = "block";
+      return false;
+    } else {
+      dateError.textContent = "";
+      dateError.style.display = "none";
+      return true;
+    }
+  }
+
+  // Validate on change/input
+  startDate.addEventListener("input", function () {
+    endDate.min = this.value;
+    validateDates();
+  });
+
+  endDate.addEventListener("input", validateDates);
+
+  // Validate on submit
+  form.addEventListener("submit", function (e) {
+    if (!validateDates()) {
+      e.preventDefault();
+    }
+  });
+});
+</script>
+<!-- filepond validation -->
+<script src="https://unpkg.com/filepond-plugin-file-validate-size/dist/filepond-plugin-file-validate-size.js"></script>
+<script src="https://unpkg.com/filepond-plugin-file-validate-type/dist/filepond-plugin-file-validate-type.js"></script>
+
+<!-- toastify -->
+<script src="assets/vendors/toastify/toastify.js"></script>
+
+<!-- filepond -->
+<script src="https://unpkg.com/filepond/dist/filepond.js"></script>
+<script>
+    // register desired plugins...
+	FilePond.registerPlugin(
+        // validates the size of the file...
+        FilePondPluginFileValidateSize,
+        // validates the file type...
+        FilePondPluginFileValidateType,
+
+        // calculates & dds cropping info based on the input image dimensions and the set crop ratio...
+        FilePondPluginImageCrop,
+        // preview the image file type...
+        FilePondPluginImagePreview,
+        // filter the image file
+        FilePondPluginImageFilter,
+        // corrects mobile image orientation...
+        FilePondPluginImageExifOrientation,
+        // calculates & adds resize information...
+        FilePondPluginImageResize,
+    );
+    
+    // Filepond: Basic
+    FilePond.create( document.querySelector('.basic-filepond'), { 
+        allowImagePreview: false,
+        allowMultiple: false,
+        allowFileEncode: false,
+        required: false
+    });
+
+    // Filepond: Multiple Files
+    FilePond.create( document.querySelector('.multiple-files-filepond'), { 
+        allowImagePreview: false,
+        allowMultiple: true,
+        allowFileEncode: false,
+        required: false
+    });
+
+    // Filepond: With Validation
+    FilePond.create( document.querySelector('.with-validation-filepond'), { 
+        allowImagePreview: false,
+        allowMultiple: true,
+        allowFileEncode: false,
+        required: true,
+        acceptedFileTypes: ['image/png'],
+        fileValidateTypeDetectType: (source, type) => new Promise((resolve, reject) => {
+            // Do custom type detection here and return with promise
+            resolve(type);
+        })
+    });
+
+    // Filepond: ImgBB with server property
+    FilePond.create( document.querySelector('.imgbb-filepond'), { 
+        allowImagePreview: false, 
+        server: {
+            process: (fieldName, file, metadata, load, error, progress, abort) => {
+                // We ignore the metadata property and only send the file
+
+                const formData = new FormData();
+                formData.append(fieldName, file, file.name);
+
+                const request = new XMLHttpRequest();
+                // you can change it by your client api key
+                request.open('POST', 'https://api.imgbb.com/1/upload?key=762894e2014f83c023b233b2f10395e2');
+
+                request.upload.onprogress = (e) => {
+                    progress(e.lengthComputable, e.loaded, e.total);
+                };
+
+                request.onload = function() {
+                    if (request.status >= 200 && request.status < 300) {
+                        load(request.responseText);
+                    }
+                    else {
+                        error('oh no');
+                    }
+                };
+
+                request.onreadystatechange = function() {
+                    if (this.readyState == 4) {
+                        if(this.status == 200) {
+                            let response = JSON.parse(this.responseText);
+                            
+                            Toastify({
+                                text: "Success uploading to imgbb! see console f12",
+                                duration: 3000,
+                                close:true,
+                                gravity:"bottom",
+                                position: "right",
+                                backgroundColor: "#4fbe87",
+                            }).showToast();
+                
+                            console.log(response);
+                        } else {
+                            Toastify({
+                                text: "Failed uploading to imgbb! see console f12",
+                                duration: 3000,
+                                close:true,
+                                gravity:"bottom",
+                                position: "right",
+                                backgroundColor: "#ff0000",
+                            }).showToast();   
+
+                            console.log("Error", this.statusText);
+                        }
+                    }
+                };
+
+                request.send(formData);
+            }
+        }
+    });
+
+    // Filepond: Image Preview
+    FilePond.create( document.querySelector('.image-preview-filepond'), { 
+        allowImagePreview: true, 
+        allowImageFilter: false,
+        allowImageExifOrientation: false,
+        allowImageCrop: false,
+        acceptedFileTypes: ['image/png','image/jpg','image/jpeg'],
+        fileValidateTypeDetectType: (source, type) => new Promise((resolve, reject) => {
+            // Do custom type detection here and return with promise
+            resolve(type);
+        })
+    });
+
+    // Filepond: Image Crop
+    FilePond.create( document.querySelector('.image-crop-filepond'), { 
+        allowImagePreview: true, 
+        allowImageFilter: false,
+        allowImageExifOrientation: false,
+        allowImageCrop: true,
+        acceptedFileTypes: ['image/png','image/jpg','image/jpeg'],
+        fileValidateTypeDetectType: (source, type) => new Promise((resolve, reject) => {
+            // Do custom type detection here and return with promise
+            resolve(type);
+        })
+    });
+
+        // Filepond: Image Exif Orientation
+    FilePond.create( document.querySelector('.image-exif-filepond'), { 
+        allowImagePreview: true, 
+        allowImageFilter: false,
+        allowImageExifOrientation: true,
+        allowImageCrop: false,
+        acceptedFileTypes: ['image/png','image/jpg','image/jpeg'],
+        fileValidateTypeDetectType: (source, type) => new Promise((resolve, reject) => {
+            // Do custom type detection here and return with promise
+            resolve(type);
+        })
+    });
+
+    // Filepond: Image Filter
+    FilePond.create( document.querySelector('.image-filter-filepond'), {
+        allowImagePreview: true, 
+        allowImageFilter: true,
+        allowImageExifOrientation: false,
+        allowImageCrop: false,
+        imageFilterColorMatrix: [
+            0.299, 0.587, 0.114, 0, 0,
+            0.299, 0.587, 0.114, 0, 0,
+            0.299, 0.587, 0.114, 0, 0,
+            0.000, 0.000, 0.000, 1, 0
+        ],
+        acceptedFileTypes: ['image/png','image/jpg','image/jpeg'],
+        fileValidateTypeDetectType: (source, type) => new Promise((resolve, reject) => {
+            // Do custom type detection here and return with promise
+            resolve(type);
+        })
+    });
+
+    // Filepond: Image Resize
+    FilePond.create( document.querySelector('.image-resize-filepond'), {
+        allowImagePreview: true, 
+        allowImageFilter: false,
+        allowImageExifOrientation: false,
+        allowImageCrop: false,
+        allowImageResize: true,
+        imageResizeTargetWidth: 200,
+        imageResizeTargetHeight: 200,
+        imageResizeMode: 'cover',
+        imageResizeUpscale: true,
+        acceptedFileTypes: ['image/png','image/jpg','image/jpeg'],
+        fileValidateTypeDetectType: (source, type) => new Promise((resolve, reject) => {
+            // Do custom type detection here and return with promise
+            resolve(type);
+        })
+    });
+</script>
+<script src="{% static 'vendors/simple-datatables/simple-datatables.js' %} "></script>
+<script>
+    // Simple Datatable
+    let table1 = document.querySelector('#table1');
+    let dataTable = new simpleDatatables.DataTable(table1,{
+      paging: false,  // ✅ Keep it true so {select} doesn't throw error
+  searchable: false,
+    });</script>
+{% endblock %}

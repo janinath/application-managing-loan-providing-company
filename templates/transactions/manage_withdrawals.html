@@ -1,0 +1,482 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Manage withdrawals{% endblock %}
+
+{% block extra_css %}
+{% endblock %}
+{% block back_button %}{% endblock %}
+{% block content %}
+{% if messages %}
+<div class="alert-container">
+    {% for message in messages %}
+        <div class="alert alert-danger alert-dismissible fade show d-flex justify-content-between align-items-center" role="alert">
+            <span>{{ message }}</span>
+            <div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% endif %}
+<div class="alert-container"></div>
+<section id="basic-horizontal-layouts">
+    <div class="d-flex align-items-center justify-content-center" style="min-height: 85vh;">
+        <div class="col-md-6 col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title">Withdrawal Form</h4>
+                </div>
+                <div class="card-content">
+                    <div class="card-body">
+                        <form class="form form-horizontal" onsubmit="return validateForm()" method="post">
+                            {% csrf_token %}
+                            <div class="form-body">
+                                <div class="row">
+                                    <!-- Account Number -->
+                                    <div class="col-md-5">
+                                        <label>Account Number</label>
+                                    </div>
+                                    <div class="col-md-7 form-group">
+                                        <input type="text" id="account_number" class="form-control"
+                                            name="account_number" placeholder="Account Number" required>
+                                        <p id="account_error" class="text-danger d-none">Account must start with TD or SD followed by numbers.</p>
+                                    </div>
+                                     <!-- Account Holder Name -->
+                                     <div class="col-md-5">
+                                        <label>Account Holder</label>
+                                    </div>
+                                    <div class="col-md-7 form-group">
+                                        <input type="text" id="account_holder_name" class="form-control"
+                                            name="account_holder_name" placeholder="Account Holder Name" readonly>
+                                    </div>
+                                    <!-- Scheme -->
+                                    <div class="col-md-5">
+                                        <label>Scheme</label>
+                                    </div>
+                                    <div class="col-md-7 form-group">
+                                        <input type="text" id="scheme" class="form-control"
+                                            name="scheme" placeholder="Scheme" readonly>
+                                    </div>
+                                    <!-- WhatsApp Number -->
+                                    <div class="col-md-5">
+                                        <label>WhatsApp Number</label>
+                                    </div>
+                                    <div class="col-md-7 form-group">
+                                        <input type="text" id="whatsapp_number" class="form-control"
+                                            name="whatsapp_number" placeholder="WhatsApp Number" readonly>
+                                    </div>
+                                    <!-- Aadhar Number -->
+                                    <div class="col-md-5">
+                                        <label>Aadhar Number</label>
+                                    </div>
+                                    <div class="col-md-7 form-group">
+                                        <input type="text" id="aadhar_number" class="form-control"
+                                            name="aadhaar_number" placeholder="Aadhar Number" readonly>
+                                    </div>
+                                     <!-- Balance-->
+                                    <div class="col-md-5">
+                                        <label>Balance</label>
+                                    </div>
+                                    <div class="col-md-7 form-group">
+                                        <input type="text" id="balance" class="form-control"
+                                            name="balance" placeholder="Balance" readonly>
+                                    </div>
+                                    <!--Deposit Date-->
+                                    <div class="col-md-5">
+                                        <label>Withdrawal Date</label>
+                                    </div>
+                                    <div class="col-md-7 form-group">
+                                        <input type="date" id="deposit_date" class="form-control"
+                                            name="date" placeholder="Withdrawal Date" max="{{ today }}">
+                                        <p id="withdrawal_date_error" class="text-danger d-none">Please select a valid date.</p>
+                                    </div>
+                                    <!-- Amount -->
+                                    <div class="col-md-5">
+                                        <label>Amount</label>
+                                    </div>
+                                    <div class="col-md-7 form-group">
+                                        <input type="text" id="amount" class="form-control"
+                                            name="amount" placeholder="Amount" required>
+                                        <p id="amount_error" class="text-danger d-none">Enter a valid amount (e.g., 100.00).</p>
+                                    </div>
+
+                                  
+                        
+                                    <!-- Buttons -->
+                                    <div class="col-sm-12 d-flex justify-content-end">
+                                        <button type="submit" class="btn btn-success me-1 mb-1">Submit</button>
+                                        <button type="reset" class="btn btn-light-secondary me-1 mb-1" onclick="resetErrors()">Reset</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+</section>
+
+<!-- Modal: Deposit Confirmation -->
+<div class="modal fade" id="depositConfirmModal" tabindex="-1" aria-labelledby="depositConfirmModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content" id="printContent">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title text-white" id="depositConfirmModalLabel">Withdrawal Successful!</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="printable">
+                    <h6 class="heading-name text-center" style="align-items: center;">
+    {{ malayalam_scheme_title }} Withdrawal Details
+</h6>
+                <table class="table table-bordered">
+                     <tbody>
+                        <tr><th>Account Holder</th><td>{% if full_name %} {{ full_name|title }} {% else %} {{ business_name }} {% endif %}</td></tr>
+                        <tr><th>Account Type</th><td>{{ holder_type|capfirst }}</td></tr>
+                        <tr><th>Account Number</th><td>{{ account_number }}</td></tr>
+                        <tr><th>Mobile Number</th><td>{{ phone }}</td></tr>
+                        <tr><th>Aadhar Number</th><td>{{ aadhar_number }}</td></tr>
+                        <tr><th>Withdrawn Amount</th><td>₹ {{ amount|floatformat:2 }}</td></tr>
+                        <tr><th>New Balance</th><td>₹ {{ new_balance }}</td></tr>
+                        <tr><th>Receipt Number</th><td>{{receipt_number}}</td></tr>
+                        <tr><th>Date</th><td>{{ date|date:"d M Y" }}</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            </div>
+            <div class="modal-footer justify-content-between">
+                <div>
+                    <button class="btn btn-primary" onclick="printModal()">
+                        <i class="bi bi-printer"></i> Print
+                    </button>
+                    <button class="btn btn-warning" onclick="downloadDetails()">
+                        <i class="bi bi-download"></i> Download
+                    </button>
+                    <a id="whatsappShareBtn" href="#" target="_blank" class="btn btn-success">
+                        <i class="bi bi-whatsapp"></i> Share
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+{% endblock %}
+
+{% block extra_js %}
+{% if new_withdrawal %}
+<script>
+    window.addEventListener('load', () => {
+        const myModal = new bootstrap.Modal(document.getElementById('depositConfirmModal'));
+        myModal.show();
+    });
+    
+</script>
+
+{% endif %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<script>
+        document.getElementById("amount").addEventListener("input", function () {
+    let val = this.value;
+
+    // Remove all characters except digits and the first dot
+    val = val.replace(/[^0-9.]/g, '');  // Keep only digits and dots
+    const parts = val.split('.');
+    
+    // Keep only one dot and limit to 2 decimal places
+    if (parts.length > 2) {
+        val = parts[0] + '.' + parts[1];  // Remove extra dots
+    } else if (parts.length === 2) {
+        val = parts[0] + '.' + parts[1].slice(0, 2);  // Limit to 2 decimal places
+    }
+
+    // Remove leading zeros (but allow "0." for decimals like 0.50)
+    if (val.startsWith('0') && !val.startsWith('0.')) {
+        val = val.replace(/^0+/, '');
+    }
+
+    this.value = val;
+});
+    document.addEventListener('DOMContentLoaded', function () {
+    const accountInput = document.getElementById('account_number');
+    if (accountInput) {
+        accountInput.addEventListener('blur', function () {
+            const accountNumber = this.value;
+
+            if (!accountNumber.startsWith("TD") && !accountNumber.startsWith("SD")) {
+                document.getElementById('account_error').classList.remove('d-none');
+                return;
+            } else {
+                document.getElementById('account_error').classList.add('d-none');
+            }
+
+            fetch(`/transactions/get-account-details/?account_number=${accountNumber}`)
+            .then(response => {
+                    if (!response.ok) throw new Error("Server error or endpoint not found");
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.error) {
+                        // alert(data.error);
+                         const nameField = document.getElementById('account_holder_name');
+                        const schemeField = document.getElementById('scheme');
+                        const whatsapp_number = document.getElementById('whatsapp_number');
+                        const aadhar_number = document.getElementById('aadhar_number');
+                        const balanceField = document.getElementById('balance');
+
+                        nameField.value = '';
+                        schemeField.value =  '';
+                        whatsapp_number.value = '';
+                        aadhar_number.value =  '';
+                        balanceField.value = '';
+                        showAlert(data.error, "danger");
+                    } else {
+                        const nameField = document.getElementById('account_holder_name');
+                        const schemeField = document.getElementById('scheme');
+                        const whatsapp_number = document.getElementById('whatsapp_number');
+                        const aadhar_number = document.getElementById('aadhar_number');
+                        const balanceField = document.getElementById('balance');
+
+                        nameField.value = data.full_name || data.business_name || '';
+                        schemeField.value = data.scheme || '';
+                        whatsapp_number.value = data.mobile_number || '';
+                        aadhar_number.value = data.aadhar_number || '';
+                        balanceField.value = data.balance || '';
+                    }
+                })
+                .catch(error => {
+                    console.error("Error fetching account details:", error);
+                    // showAlert("Error Fetching Account Details.", "danger");
+                     const nameField = document.getElementById('account_holder_name');
+                        const schemeField = document.getElementById('scheme');
+                        const whatsapp_number = document.getElementById('whatsapp_number');
+                        const aadhar_number = document.getElementById('aadhar_number');
+                        const balanceField = document.getElementById('balance');
+
+                        nameField.value = '';
+                        schemeField.value =  '';
+                        whatsapp_number.value = '';
+                        aadhar_number.value =  '';
+                        balanceField.value = '';
+                    showAlert("Invalid Account Details.", "danger");
+
+                });
+        });
+    }
+});
+
+const logoURL = "{% static 'images/logo/thanal.png' %}";
+    function printModal() {
+    const printableContent = document.querySelector(".printable").innerHTML;
+    const currentDate = new Date().toLocaleDateString();
+
+    const win = window.open('', '', 'height=700,width=900');
+    win.document.write(`
+        <html>
+        <head>
+            <title>Withdrawal Details</title>
+            <style>
+                body {
+                    font-family: Arial, sans-serif;
+                    margin: 20px;
+                }
+                .header {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    border-bottom: 1px solid #ccc;
+                    padding-bottom: 10px;
+                    margin-bottom: 20px;
+                }
+                .logo {
+                    max-height: 60px;
+                }
+                .print-date {
+                    font-size: 14px;
+                    color: #555;
+                }
+                .content {
+                    width: 100%;
+                } 
+               th, td {
+                text-align: left;
+                padding: 8px;
+                vertical-align: top;
+                }
+                @media print {
+                    .no-print {
+                        display: none !important;
+                    }
+                }
+                table, th, tr, td{
+                    border:1px solid #e0e5de;
+                    border-collapse: collapse;
+                }
+                th , tr{
+                   color:#5a5b5a;
+                   padding:10px;
+                }   
+                 table{
+                   width: 100%;
+                   }   
+                   td{
+                   padding:8px;}
+                    .heading-name {
+        text-align: center;
+        font-weight: bold;
+        font-size: 20px;
+        margin-bottom: 10px;
+    }
+            </style>
+        </head>
+        <body>
+            <div class="header">
+                <div class="logo" style="display: flex; align-items: center;">
+                    <img src="${logoURL}" alt="Thanal Logo" class="logo"><span style="margin-left: 10px;"><b>തണൽ</b></span>
+                </div>
+                <div class="print-date">
+                    Printed on: ${currentDate}
+                </div>
+            </div>
+            <div class="content" style="margin-top: 20px;">
+                ${printableContent}
+            </div>
+        </body>
+        </html>
+    `);
+
+    win.document.close();
+    win.print();
+
+    
+}
+
+
+function downloadDetails() {
+    const logoURL = "{% static 'images/logo/thanal.png' %}";
+    const printableContent = document.querySelector(".printable").innerHTML;
+    const currentDate = new Date().toLocaleDateString();
+
+    const contentHTML = `
+    <style>
+            th, td {
+                text-align: left;
+                padding: 8px;
+                vertical-align: top;
+                }
+                @media print {
+                    .no-print {
+                        display: none !important;
+                    }
+                }
+                table, th, tr, td{
+                    border:1px solid #e0e5de;
+                    border-collapse: collapse;
+                }
+                th , tr{
+                   color:#5a5b5a;
+                   padding:8px;
+                }   
+                 table{
+                   width: 100%;
+                   }   
+                                      td{
+                   padding:8px;}
+        </style>
+        <div style="font-family: Arial, sans-serif; padding: 20px;">
+           <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #ccc; padding-bottom: 10px; margin-bottom: 20px;">
+                <div class="logo" style="display: flex; align-items: center;">
+                    <img src="${logoURL}" alt="Thanal Logo" class="logo" style="max-height: 60px;"><span style="margin-left: 10px;"><b>തണൽ</b></span>
+                </div>
+                <div style="font-size: 14px; color: #555;">Printed on: ${currentDate}</div>
+            </div>
+            ${printableContent}
+        </div>
+    `;
+
+    const tempDiv = document.createElement("div");
+    tempDiv.innerHTML = contentHTML;
+    document.body.appendChild(tempDiv);
+
+    html2pdf()
+        .from(tempDiv)
+        .set({
+            margin: 10,
+            filename: 'Withdrawal.pdf',
+            html2canvas: { scale: 2 },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        })
+        .save()
+        .then(() => {
+            document.body.removeChild(tempDiv);
+        });
+}
+
+
+    function updateWhatsAppShare() {
+        const rows = document.querySelectorAll('#printContent table tbody tr');
+        if (rows.length < 6) return;
+
+        const name = rows[0].children[1].textContent.trim();        
+        const accountType = rows[1].children[1].textContent.trim();  
+        const accNumber = rows[2].children[1].textContent.trim();    
+        const amount = rows[5].children[1].textContent.trim();       
+        const balance = rows[6].children[1].textContent.trim();      
+        const phone = rows[3].children[1].textContent.trim();        
+
+        const message = `Hello ${name},\n\nYour Withdrawal of ${amount} from your ${accountType} account (${accNumber}) was successful.\nNew Balance: ${balance}.\n\nThank you!`;
+
+        const cleanPhone = phone.replace(/\D/g, '');
+        const whatsappURL = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
+
+        const whatsappBtn = document.getElementById('whatsappShareBtn');
+        if (whatsappBtn) {
+            whatsappBtn.href = whatsappURL;
+        }
+    }
+
+    const depositModal = document.getElementById('depositConfirmModal');
+    if (depositModal) {
+        depositModal.addEventListener('shown.bs.modal', updateWhatsAppShare);
+    }
+</script>
+<!-- <script src="{% static 'js/custom/add_transactions.js' %}"></script> -->
+    <script src="{% static 'js/custom/transaction.js' %}"></script>
+ <script>
+    function showAlert(message, type = "danger") {
+    const alertContainer = document.querySelector(".alert-container");
+
+    if (!alertContainer) {
+        console.error("No .alert-container found in the DOM.");
+        return;
+    }
+
+    const alert = document.createElement("div");
+    alert.className = `alert alert-${type} d-flex justify-content-between alert-dismissible fade show align-items-center mt-2`;
+    alert.setAttribute("role", "alert");
+
+    alert.innerHTML = `
+        <span>${message}</span>
+        <div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    `;
+
+    alertContainer.appendChild(alert);
+
+    // Optional: Auto-remove after 5 seconds
+    setTimeout(() => {
+        alert.classList.remove("show");
+        alert.classList.add("fade");
+        setTimeout(() => alert.remove(), 500);
+    }, 1000);
+}
+
+ </script>
+    {% endblock %}

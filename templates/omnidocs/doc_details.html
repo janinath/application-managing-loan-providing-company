@@ -1,0 +1,204 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Document Details{% endblock %}
+
+{% block extra_css %}<link rel="stylesheet" href="{% static 'vendors/simple-datatables/style.css' %} ">
+    <link rel="stylesheet" href="{% static 'css/custom/custom_table.css' %}">
+
+{% endblock %}
+{% block page_title %}Document Details{% endblock %}
+{% block button %}
+<button class="btn btn-primary" onclick="printData()">
+                        <i class="bi bi-printer"></i> Print
+                    </button>
+                    <button class="btn btn-warning" onclick="downloadDetails()">
+                        <i class="bi bi-download"></i> Download
+                    </button>
+{% endblock %}
+{% block content %}
+
+<section class="section">
+                    <div class="row" id="table-borderless">
+                        <div class="col-12">
+                            <div class="card">
+                                    <div class="card-content">
+                                   
+                                    <div class="table-responsive printable">
+                                       <table class="table table-bordered mb-0">
+                                        <thead>
+                                            <th>Field</th>
+                                            <th>Value</th>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <th>Date Added</th>
+                                                <td>{{ doc.date_added }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th>Document Type</th>
+                                                <td>{{ doc.document_type }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th>Reference Number</th>
+                                                <td>{{ doc.reference_number }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th>Remarks</th>
+                                                <td>{{doc.remarks}}</td>
+                                            </tr>
+                                            <tr>
+                                                <th>Files</th>
+                                                <td>
+                                                    
+                                                        {% for file in doc.files.all %}
+                                                            <li style="list-style-type: none;"><a href="{{ file.file.url }}" target="_blank">{{ file.file.name|title }}</a></li>
+                                                        {% empty %}
+                                                            <li>No files uploaded.</li>
+                                                        {% endfor %}
+                                                    
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                      </table>
+
+                                    </div>
+                                    
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'vendors/simple-datatables/simple-datatables.js' %} "></script>
+<script>
+// Simple Datatable
+let table1 = document.querySelector('#table1');
+let dataTable = new simpleDatatables.DataTable(table1);
+</script>
+<script>
+
+ const logoURL = "{% static 'images/logo/thanal.png' %}";
+    function printData() {
+    const printableContent = document.querySelector(".printable").innerHTML;
+    const currentDate = new Date().toLocaleDateString();
+
+    const win = window.open('', '', 'height=1000,width=900');
+    win.document.write(`
+        <html>
+        <head>
+            <title>Document Details</title>
+            <style>
+                body {
+                    font-family: Arial, sans-serif;
+                    padding: 20px
+                }
+                .header {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    border-bottom: 1px solid #ccc;
+                    padding-bottom: 10px;
+                    margin-bottom: 20px;
+                }
+                
+                .logo img {
+                    max-height: 60px;
+                }
+                .print-date {
+                    font-size: 14px;
+                    color: #555;
+                }
+                .content {
+                    width: 100%;
+                }
+                    th, td {
+                text-align: left;
+                padding: 8px;
+                vertical-align: top;
+                }
+                @media print {
+                    .no-print {
+                        display: none !important;
+                    }
+                }
+                table, th, tr, td{
+                    border:1px solid #e0e5de;
+                    border-collapse: collapse;
+                }
+                th , tr{
+                   color:#5a5b5a;
+                   padding:8px;
+                }   
+                 table{
+                   width: 100%;
+                   }   
+            </style>
+        </head>
+        <body>
+            <div class="header">
+                <div class="logo">
+                    <img src="${logoURL}" alt="Thanal Logo" class="logo">
+                </div>
+                <div class="print-date">
+                    Printed on: ${currentDate}
+                </div>
+            </div>
+            <div class="content" style="margin-top: 20px;align: center;">
+                <h1 style="text-align: center;">Document Details</h1>
+                ${printableContent}
+            </div>
+        </body>
+        </html>
+    `);
+
+    win.document.close();
+    win.print();
+}
+
+function downloadDetails() {
+    const logoURL = "{% static 'images/logo/thanal.png' %}";
+    const printableContent = document.querySelector(".printable").innerHTML;
+    const currentDate = new Date().toLocaleDateString();
+
+    const contentHTML = `
+        <style>
+             
+                    .no-print {
+                        display: none !important;
+                    }
+                
+        </style>
+        <div style="font-family: Arial, sans-serif; padding: 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #ccc; padding-bottom: 10px; margin-bottom: 20px;">
+                <img src="${logoURL}" alt="Thanal Logo" style="max-height: 60px;">
+                <div style="font-size: 14px; color: #555;">Printed on: ${currentDate}</div>
+            </div>
+            <h2 style="text-align: center;">Document Details</h2>
+            ${printableContent}
+        </div>
+    `;
+
+    const tempDiv = document.createElement("div");
+    tempDiv.innerHTML = contentHTML;
+    document.body.appendChild(tempDiv);
+
+    html2pdf()
+        .from(tempDiv)
+        .set({
+            margin: 10,
+            filename: 'Documents.pdf',
+            html2canvas: { scale: 2 },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        })
+        .save()
+        .then(() => {
+            document.body.removeChild(tempDiv);
+        });
+} 
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+{% endblock %}
